@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Skills" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{% translate "Skills" %}</h1>
+  <a class="btn" href="{% url 'scheduling:skill_create' %}">{% translate "New skill" %}</a>
+</div>
+{% if object_list %}
+<table class="table">
+  <thead>
+    <tr><th>{% translate "Name" %}</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for skill in object_list %}
+    <tr>
+      <td>{{ skill.name }}</td>
+      <td class="actions">
+        <a href="{% url 'scheduling:skill_update' skill.pk %}">{% translate "Edit" %}</a>
+        <a class="danger" href="{% url 'scheduling:skill_delete' skill.pk %}">{% translate "Delete" %}</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">{% translate "No skills yet." %}</p>
+{% endif %}
+{% endblock %}

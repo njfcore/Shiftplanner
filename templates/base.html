@@ -1,6 +1,5 @@
-{% load static i18n %}
-<!doctype html>
-<html lang="en">
+{% load i18n static %}{% get_current_language as LANGUAGE_CODE %}{% get_current_language_bidi as LANGUAGE_BIDI %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,14 +9,35 @@
 </head>
 <body>
   <header class="site-header">
-    <a href="{% url 'dashboard' %}">Shift Planner</a>
+    <a class="brand" href="{% url 'dashboard' %}">Shift Planner</a>
     {% if user.is_authenticated %}
-      <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
-        {% csrf_token %}
-        <button type="submit">{% translate "Log out" %}</button>
-      </form>
+      <div class="header-user">
+        <span>{{ user.get_short_name }}</span>
+        <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
+          {% csrf_token %}
+          <button type="submit">{% translate "Log out" %}</button>
+        </form>
+      </div>
     {% endif %}
   </header>
-  <main>{% block content %}{% endblock %}</main>
+  <div class="layout">
+    {% if user.is_authenticated and request.organization and user.is_manager %}
+      <nav class="sidebar">
+        <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="active"{% endif %}>{% translate "Dashboard" %}</a>
+        <a href="{% url 'scheduling:shift_type_list' %}" {% if 'shift_type' in request.resolver_match.url_name %}class="active"{% endif %}>{% translate "Shift types" %}</a>
+        <a href="{% url 'scheduling:skill_list' %}" {% if 'skill' in request.resolver_match.url_name %}class="active"{% endif %}>{% translate "Skills" %}</a>
+      </nav>
+    {% endif %}
+    <main class="{% block main_class %}content{% endblock %}">
+      {% if messages %}
+        <ul class="messages">
+          {% for message in messages %}
+            <li class="message {{ message.tags }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
 </body>
 </html>
