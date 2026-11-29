@@ -11,3 +11,14 @@ class OrganizationRequiredMixin(LoginRequiredMixin):
             if organization is None or not organization.is_active:
                 raise PermissionDenied
         return super().dispatch(request, *args, **kwargs)
+
+
+class OrganizationQuerysetMixin(OrganizationRequiredMixin):
+    """For ListView, UpdateView, DeleteView, ...: limit the queryset to the
+    user's organization. The model must inherit from TenantModel.
+
+    Objects of other organizations are simply not found (404).
+    """
+
+    def get_queryset(self):
+        return super().get_queryset().for_organization(self.request.organization)

@@ -1,0 +1,24 @@
+from django.urls import path
+
+from . import views
+
+app_name = "scheduling"
+
+urlpatterns = [
+    path("skills/", views.SkillListView.as_view(), name="skill_list"),
+    path("skills/new/", views.SkillCreateView.as_view(), name="skill_create"),
+    path("skills/<int:pk>/edit/", views.SkillUpdateView.as_view(), name="skill_update"),
+    path("skills/<int:pk>/delete/", views.SkillDeleteView.as_view(), name="skill_delete"),
+    path("shift-types/", views.ShiftTypeListView.as_view(), name="shift_type_list"),
+    path("shift-types/new/", views.ShiftTypeCreateView.as_view(), name="shift_type_create"),
+    path(
+        "shift-types/<int:pk>/edit/",
+        views.ShiftTypeUpdateView.as_view(),
+        name="shift_type_update",
+    ),
+    path(
+        "shift-types/<int:pk>/delete/",
+        views.ShiftTypeDeleteView.as_view(),
+        name="shift_type_delete",
+    ),
+]

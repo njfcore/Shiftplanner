@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Shift types" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{% translate "Shift types" %}</h1>
+  <a class="btn" href="{% url 'scheduling:shift_type_create' %}">{% translate "New shift type" %}</a>
+</div>
+{% if object_list %}
+<table class="table">
+  <thead>
+    <tr>
+      <th>{% translate "Name" %}</th>
+      <th>{% translate "Time" %}</th>
+      <th>{% translate "Hours" %}</th>
+      <th>{% translate "Night shift" %}</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for shift in object_list %}
+    <tr>
+      <td>{{ shift.name }}</td>
+      <td>{{ shift.start_time|time:"H:i" }} - {{ shift.end_time|time:"H:i" }}</td>
+      <td>{{ shift.duration_hours|floatformat:"-1" }}</td>
+      <td>{% if shift.is_night %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}</td>
+      <td class="actions">
+        <a href="{% url 'scheduling:shift_type_update' shift.pk %}">{% translate "Edit" %}</a>
+        <a class="danger" href="{% url 'scheduling:shift_type_delete' shift.pk %}">{% translate "Delete" %}</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">{% translate "No shift types yet." %}</p>
+{% endif %}
+{% endblock %}

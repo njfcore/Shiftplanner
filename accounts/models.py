@@ -38,6 +38,8 @@ class User(AbstractBaseUser, PermissionsMixin):
         EMPLOYEE = "employee", _("Employee")
         PART_TIME = "part_time", _("Part-time employee")
 
+    MANAGER_ROLES = (Role.OWNER, Role.BRANCH_MANAGER)
+
     phone = models.CharField(
         _("phone number"), max_length=11, unique=True, validators=[validate_phone]
     )
@@ -81,3 +83,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def get_short_name(self):
         return self.first_name or self.phone
+
+    @property
+    def is_manager(self):
+        return self.role in self.MANAGER_ROLES
