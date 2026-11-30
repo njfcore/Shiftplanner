@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Staffing requirements" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{{ shift_type }}</h1>
+</div>
+<p class="hint">{% translate "Leave the staff count empty (or 0) on days the shift is not needed. A skill column is the minimum number of people with that skill." %}</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>{% translate "Day" %}</th>
+        <th class="cell">{% translate "Staff" %}</th>
+        {% for skill in skills %}<th class="cell">{{ skill.name }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in form.get_rows %}
+      <tr>
+        <td>{{ row.label }}</td>
+        <td class="cell">{{ row.count }}{{ row.count.errors }}</td>
+        {% for field in row.skills %}
+        <td class="cell">{{ field }}{{ field.errors }}</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="form-actions" style="margin-top: 16px">
+    <button type="submit">{% translate "Save" %}</button>
+    <a class="btn btn-secondary" href="{% url 'scheduling:requirement_overview' %}">{% translate "Cancel" %}</a>
+  </div>
+</form>
+{% endblock %}

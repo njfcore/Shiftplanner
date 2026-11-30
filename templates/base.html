@@ -1,5 +1,7 @@
-{% load i18n static %}{% get_current_language as LANGUAGE_CODE %}{% get_current_language_bidi as LANGUAGE_BIDI %}<!doctype html>
+{% load i18n static %}{% get_current_language as LANGUAGE_CODE %}{% get_current_language_bidi as LANGUAGE_BIDI %}
+<!doctype html>
 <html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,37 +9,41 @@
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
+
 <body>
   <header class="site-header">
     <a class="brand" href="{% url 'dashboard' %}">Shift Planner</a>
     {% if user.is_authenticated %}
-      <div class="header-user">
-        <span>{{ user.get_short_name }}</span>
-        <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
-          {% csrf_token %}
-          <button type="submit">{% translate "Log out" %}</button>
-        </form>
-      </div>
+    <div class="header-user">
+      <span>{{ user.get_short_name }}</span>
+      <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
+        {% csrf_token %}
+        <button type="submit">{% translate "Log out" %}</button>
+      </form>
+    </div>
     {% endif %}
   </header>
   <div class="layout">
     {% if user.is_authenticated and request.organization and user.is_manager %}
       <nav class="sidebar">
-        <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="active"{% endif %}>{% translate "Dashboard" %}</a>
-        <a href="{% url 'scheduling:shift_type_list' %}" {% if 'shift_type' in request.resolver_match.url_name %}class="active"{% endif %}>{% translate "Shift types" %}</a>
-        <a href="{% url 'scheduling:skill_list' %}" {% if 'skill' in request.resolver_match.url_name %}class="active"{% endif %}>{% translate "Skills" %}</a>
+        <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">{% translate "Dashboard" %}</a>
+        <a href="{% url 'scheduling:employee_list' %}" class="{% if 'employee' in request.resolver_match.url_name %}active{% endif %}">{% translate "Employees" %}</a>
+        <a href="{% url 'scheduling:shift_type_list' %}" class="{% if 'shift_type' in request.resolver_match.url_name %}active{% endif %}">{% translate "Shift types" %}</a>
+        <a href="{% url 'scheduling:requirement_overview' %}" class="{% if 'requirement' in request.resolver_match.url_name %}active{% endif %}">{% translate "Staffing requirements" %}</a>
+        <a href="{% url 'scheduling:skill_list' %}" class="{% if 'skill' in request.resolver_match.url_name %}active{% endif %}">{% translate "Skills" %}</a>
       </nav>
     {% endif %}
     <main class="{% block main_class %}content{% endblock %}">
       {% if messages %}
-        <ul class="messages">
-          {% for message in messages %}
-            <li class="message {{ message.tags }}">{{ message }}</li>
-          {% endfor %}
-        </ul>
+      <ul class="messages">
+        {% for message in messages %}
+        <li class="message {{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
       {% endif %}
       {% block content %}{% endblock %}
     </main>
   </div>
 </body>
+
 </html>

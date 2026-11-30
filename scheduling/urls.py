@@ -21,4 +21,21 @@ urlpatterns = [
         views.ShiftTypeDeleteView.as_view(),
         name="shift_type_delete",
     ),
+        path("employees/", views.EmployeeListView.as_view(), name="employee_list"),
+    path("employees/new/", views.EmployeeCreateView.as_view(), name="employee_create"),
+    path(
+        "employees/<int:pk>/edit/",
+        views.EmployeeUpdateView.as_view(),
+        name="employee_update",
+    ),
+    path(
+        "requirements/",
+        views.RequirementsOverviewView.as_view(),
+        name="requirement_overview",
+    ),
+    path(
+        "requirements/<int:pk>/edit/",
+        views.RequirementsEditView.as_view(),
+        name="requirement_edit",
+    ),
 ]

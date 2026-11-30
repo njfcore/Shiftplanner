@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Staffing requirements" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{% translate "Staffing requirements" %}</h1>
+</div>
+{% if rows %}
+<p class="hint">{% translate "How many people each shift needs on each weekday. Use Edit to change a shift." %}</p>
+<table class="table">
+  <thead>
+    <tr>
+      <th>{% translate "Shift type" %}</th>
+      {% for label in weekdays %}<th class="cell">{{ label }}</th>{% endfor %}
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <td>{{ row.shift }}</td>
+      {% for requirement in row.cells %}
+      <td class="cell">
+        {% if requirement %}
+          <strong>{{ requirement.required_count }}</strong>
+          {% for item in requirement.skill_requirements.all %}
+            <div class="chip">{{ item.skill.name }} x{{ item.min_count }}</div>
+          {% endfor %}
+        {% else %}
+          <span class="empty">-</span>
+        {% endif %}
+      </td>
+      {% endfor %}
+      <td class="actions"><a href="{% url 'scheduling:requirement_edit' row.shift.pk %}">{% translate "Edit" %}</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">{% translate "Create a shift type first." %}</p>
+{% endif %}
+{% endblock %}
