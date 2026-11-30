@@ -130,3 +130,17 @@ input[type="checkbox"] { width: auto; }
 .message.success { background: #dcfce7; }
 .message.error { background: #fee2e2; }
 .message.warning { background: #fef3c7; }
+
+/* ---------- Requirements matrix and badges ---------- */
+input.num { width: 72px; text-align: center; }
+.table th.cell, .table td.cell { text-align: center; }
+.chip { font-size: 12px; color: var(--muted); }
+.hint { color: var(--muted); margin-bottom: 12px; }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  background: #dcfce7;
+}
+.badge.off { background: #e5e7eb; color: var(--muted); }
