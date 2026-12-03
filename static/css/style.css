@@ -144,3 +144,32 @@ input.num { width: 72px; text-align: center; }
   background: #dcfce7;
 }
 .badge.off { background: #e5e7eb; color: var(--muted); }
+
+/* ---------- Schedule page ---------- */
+.content { max-width: 1200px; }
+.badge.draft { background: #fef3c7; }
+.page-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.grid-wrap { overflow-x: auto; margin-bottom: 24px; }
+.table.grid th, .table.grid td { padding: 6px 8px; font-size: 13px; white-space: nowrap; }
+.table.grid th.holiday, .table.grid td.holiday { background: #fff7ed; }
+.shift {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #e0e7ff;
+  font-size: 12px;
+}
+.shift.night { background: #1e293b; color: #fff; }
+.shift.manual::after { content: " \2022"; font-weight: bold; }
+.section-title { margin: 24px 0 8px; font-size: 18px; }
+.violations { list-style: none; padding: 0; margin: 0; }
+.violation { padding: 8px 12px; border-radius: 6px; margin-bottom: 6px; }
+.violation.error { background: #fee2e2; }
+.violation.warning { background: #fef3c7; }
+.ok { color: #166534; }

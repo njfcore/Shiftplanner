@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Schedules" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{% translate "Schedules" %}</h1>
+  <a class="btn" href="{% url 'scheduling:schedule_create' %}">{% translate "New schedule" %}</a>
+</div>
+{% if object_list %}
+<table class="table">
+  <thead>
+    <tr>
+      <th>{% translate "Name" %}</th>
+      <th>{% translate "Period" %}</th>
+      <th>{% translate "Status" %}</th>
+      <th>{% translate "Assignments" %}</th>
+      <th>{% translate "Unfilled" %}</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for schedule in object_list %}
+    <tr>
+      <td><a href="{% url 'scheduling:schedule_detail' schedule.pk %}">{{ schedule.name|default:"-" }}</a></td>
+      <td>{{ schedule.start_date|date:"Y-m-d" }} - {{ schedule.end_date|date:"Y-m-d" }}</td>
+      <td>
+        {% if schedule.status == "published" %}<span class="badge">{{ schedule.get_status_display }}</span>
+        {% else %}<span class="badge draft">{{ schedule.get_status_display }}</span>{% endif %}
+      </td>
+      <td>{{ schedule.assignment_count }}</td>
+      <td>{{ schedule.unfilled_count }}</td>
+      <td class="actions">
+        <a href="{% url 'scheduling:schedule_detail' schedule.pk %}">{% translate "Open" %}</a>
+        {% if schedule.status == "draft" %}
+        <a class="danger" href="{% url 'scheduling:schedule_delete' schedule.pk %}">{% translate "Delete" %}</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">{% translate "No schedules yet." %}</p>
+{% endif %}
+{% endblock %}

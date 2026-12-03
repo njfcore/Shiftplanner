@@ -38,4 +38,21 @@ urlpatterns = [
         views.RequirementsEditView.as_view(),
         name="requirement_edit",
     ),
+    path("schedules/", views.ScheduleListView.as_view(), name="schedule_list"),
+    path("schedules/new/", views.ScheduleCreateView.as_view(), name="schedule_create"),
+    path(
+        "schedules/<int:pk>/",
+        views.ScheduleDetailView.as_view(),
+        name="schedule_detail",
+    ),
+    path(
+        "schedules/<int:pk>/generate/",
+        views.ScheduleGenerateView.as_view(),
+        name="schedule_generate",
+    ),
+    path(
+        "schedules/<int:pk>/delete/",
+        views.ScheduleDeleteView.as_view(),
+        name="schedule_delete",
+    ),
 ]

@@ -27,6 +27,7 @@
     {% if user.is_authenticated and request.organization and user.is_manager %}
       <nav class="sidebar">
         <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">{% translate "Dashboard" %}</a>
+        <a href="{% url 'scheduling:schedule_list' %}" class="{% if 'schedule' in request.resolver_match.url_name %}active{% endif %}">{% translate "Schedules" %}</a>
         <a href="{% url 'scheduling:employee_list' %}" class="{% if 'employee' in request.resolver_match.url_name %}active{% endif %}">{% translate "Employees" %}</a>
         <a href="{% url 'scheduling:shift_type_list' %}" class="{% if 'shift_type' in request.resolver_match.url_name %}active{% endif %}">{% translate "Shift types" %}</a>
         <a href="{% url 'scheduling:requirement_overview' %}" class="{% if 'requirement' in request.resolver_match.url_name %}active{% endif %}">{% translate "Staffing requirements" %}</a>

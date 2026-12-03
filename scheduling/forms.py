@@ -10,6 +10,7 @@ from organizations.forms import TenantModelForm
 
 from .models import (
     EmployeeProfile,
+    Schedule,
     ShiftRequirement,
     ShiftType,
     Skill,
@@ -21,6 +22,8 @@ from .models import (
 STAFF_ROLE_CHOICES = [
     (value, label) for value, label in User.Role.choices if value != User.Role.OWNER
 ]
+
+MAX_SCHEDULE_DAYS = 62
 
 
 class SkillForm(TenantModelForm):
@@ -229,3 +232,28 @@ class ShiftRequirementsForm(forms.Form):
                     requirement=requirement, skill_id=skill_id,
                     defaults={"min_count": minimum},
                 )
+
+
+class ScheduleForm(TenantModelForm):
+    class Meta:
+        model = Schedule
+        fields = ["name", "start_date", "end_date"]
+        widgets = {
+            "start_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "end_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        }
+
+    def clean(self):
+        cleaned = super().clean()
+        start = cleaned.get("start_date")
+        end = cleaned.get("end_date")
+        if start and end:
+            if end < start:
+                self.add_error("end_date", _("The end date cannot be before the start date."))
+            elif (end - start).days + 1 > MAX_SCHEDULE_DAYS:
+                self.add_error(
+                    "end_date",
+                    _("A schedule can cover at most %(days)d days.")
+                    % {"days": MAX_SCHEDULE_DAYS},
+                )
+        return cleaned                

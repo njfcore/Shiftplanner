@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ schedule.name|default:_("Schedule") }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>
+    {{ schedule.name|default:_("Schedule") }}
+    {% if is_draft %}<span class="badge draft">{{ schedule.get_status_display }}</span>
+    {% else %}<span class="badge">{{ schedule.get_status_display }}</span>{% endif %}
+  </h1>
+  <a href="{% url 'scheduling:schedule_list' %}">{% translate "All schedules" %}</a>
+</div>
+<p class="hint">{{ schedule.start_date|date:"Y-m-d" }} - {{ schedule.end_date|date:"Y-m-d" }} ({{ schedule.days }} {% translate "days" %})</p>
+
+{% if is_draft %}
+<div class="page-actions">
+  <form method="post" action="{% url 'scheduling:schedule_generate' schedule.pk %}" class="inline-form">
+    {% csrf_token %}
+    <button type="submit" name="mode" value="keep">{% translate "Generate (keep manual edits)" %}</button>
+  </form>
+  {% translate "Discard all manual edits and rebuild from scratch?" as confirm_text %}
+  <form method="post" action="{% url 'scheduling:schedule_generate' schedule.pk %}" class="inline-form" onsubmit="return confirm('{{ confirm_text|escapejs }}')">
+    {% csrf_token %}
+    <button type="submit" name="mode" value="scratch" class="btn-secondary">{% translate "Generate from scratch" %}</button>
+  </form>
+  <a class="danger" href="{% url 'scheduling:schedule_delete' schedule.pk %}">{% translate "Delete" %}</a>
+</div>
+{% endif %}
+
+{% if rows %}
+<div class="grid-wrap">
+  <table class="table grid">
+    <thead>
+      <tr>
+        <th>{% translate "Employee" %}</th>
+        {% for column in columns %}
+        <th class="cell{% if column.holiday %} holiday{% endif %}">{{ column.date|date:"D" }}<br>{{ column.date|date:"j M" }}</th>
+        {% endfor %}
+        <th class="cell">{% translate "Hours" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td>
+          {{ row.employee.user.get_full_name }}
+          {% if row.inactive %}<span class="badge off">{% translate "Inactive" %}</span>{% endif %}
+        </td>
+        {% for cell in row.cells %}
+        <td class="cell{% if cell.holiday %} holiday{% endif %}">
+          {% if cell.assignment %}
+          <span class="shift{% if cell.assignment.shift_type.is_night %} night{% endif %}{% if cell.assignment.is_manual %} manual{% endif %}" title="{{ cell.assignment.shift_type }}">{{ cell.assignment.shift_type.name }}</span>
+          {% endif %}
+        </td>
+        {% endfor %}
+        <td class="cell">{{ row.hours|floatformat:"-1" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if not has_assignments %}
+<p class="hint">{% translate "No assignments yet. Press Generate to build the schedule." %}</p>
+{% endif %}
+{% else %}
+<p class="empty">{% translate "No employees yet." %}</p>
+{% endif %}
+
+<h2 class="section-title">{% translate "Unfilled positions" %}</h2>
+{% if unfilled_slots %}
+<p class="hint">{% translate "From the last generation." %}</p>
+<table class="table">
+  <thead>
+    <tr>
+      <th>{% translate "Date" %}</th>
+      <th>{% translate "Shift type" %}</th>
+      <th>{% translate "Missing skill" %}</th>
+      <th>{% translate "Missing staff" %}</th>
+      <th>{% translate "Reason" %}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for slot in unfilled_slots %}
+    <tr>
+      <td>{{ slot.date|date:"D j M" }}</td>
+      <td>{{ slot.shift_type.name }}</td>
+      <td>{{ slot.skill.name|default:"-" }}</td>
+      <td>{{ slot.missing_count }}</td>
+      <td>{{ slot.reason }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="ok">{% translate "Nothing missing." %}</p>
+{% endif %}
+
+<h2 class="section-title">{% translate "Rule checks" %}</h2>
+{% if violations %}
+<ul class="violations">
+  {% for v in violations %}
+  <li class="violation {{ v.severity }}">{% if v.day %}<strong>{{ v.day|date:"D j M" }}</strong> {% endif %}{{ v.message }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="ok">{% translate "No rule violations." %}</p>
+{% endif %}
+{% endblock %}
