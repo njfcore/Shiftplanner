@@ -1,5 +1,6 @@
 from django.contrib import messages
-from django.db.models import ProtectedError, RestrictedError
+from django.core.exceptions import ValidationError
+from django.db.models import Count, ProtectedError, Q, RestrictedError
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.functional import cached_property
@@ -7,17 +8,36 @@ from django.utils.translation import gettext_lazy as _
 from django.views.generic import (
     CreateView,
     DeleteView,
+    DetailView,
     FormView,
     ListView,
     TemplateView,
     UpdateView,
+    View,
 )
+from django.views.generic.detail import SingleObjectMixin
 
 from accounts.permissions import ManagerRequiredMixin
 from organizations.mixins import OrganizationQuerysetMixin
 
-from .forms import EmployeeForm, ShiftRequirementsForm, ShiftTypeForm, SkillForm
-from .models import EmployeeProfile, ShiftRequirement, ShiftType, Skill, Weekday
+from .forms import (
+    EmployeeForm,
+    ScheduleForm,
+    ShiftRequirementsForm,
+    ShiftTypeForm,
+    SkillForm,
+)
+from .models import (
+    EmployeeProfile,
+    Holiday,
+    Schedule,
+    ShiftRequirement,
+    ShiftType,
+    Skill,
+    Weekday,
+)
+from .services import check_schedule, generate_schedule
+from .solver import SEVERITY_ERROR, SolverError, is_holiday
 
 
 class ManagerQuerysetMixin(ManagerRequiredMixin, OrganizationQuerysetMixin):
@@ -216,4 +236,131 @@ class RequirementsEditView(ManagerRequiredMixin, FormView):
         form.save()
         messages.success(self.request, _("Staffing requirements saved."))
         return redirect("scheduling:requirement_overview")
-        
+
+
+# ---- Schedules ----
+
+
+class ScheduleListView(ManagerQuerysetMixin, ListView):
+    model = Schedule
+    template_name = "scheduling/schedule_list.html"
+
+    def get_queryset(self):
+        return super().get_queryset().annotate(
+            assignment_count=Count("assignments", distinct=True),
+            unfilled_count=Count("unfilled_slots", distinct=True),
+        )
+
+
+class ScheduleCreateView(CrudFormMixin, CreateView):
+    model = Schedule
+    form_class = ScheduleForm
+    title = _("New schedule")
+    list_url_name = "scheduling:schedule_list"
+    success_message = _("Schedule created. Use Generate to build it.")
+
+    def form_valid(self, form):
+        form.instance.created_by = self.request.user
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse("scheduling:schedule_detail", args=[self.object.pk])
+
+
+class ScheduleDetailView(ManagerQuerysetMixin, DetailView):
+    model = Schedule
+    template_name = "scheduling/schedule_detail.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        schedule = self.object
+        organization = self.request.organization
+        dates = schedule.dates()
+
+        extra_holidays = set(
+            Holiday.objects.for_organization(organization)
+            .filter(date__gte=schedule.start_date, date__lte=schedule.end_date)
+            .values_list("date", flat=True)
+        )
+        columns = [
+            {"date": day, "holiday": is_holiday(day, extra_holidays)} for day in dates
+        ]
+
+        assignments = list(schedule.assignments.select_related("shift_type"))
+        by_cell = {(a.employee_id, a.date): a for a in assignments}
+        assigned_ids = {a.employee_id for a in assignments}
+
+        # Active employees, plus anyone who still has an assignment here.
+        employees = (
+            EmployeeProfile.objects.for_organization(organization)
+            .filter(Q(is_active=True) | Q(pk__in=assigned_ids))
+            .select_related("user")
+        )
+        rows = []
+        for employee in employees:
+            cells = [
+                {"assignment": by_cell.get((employee.id, column["date"])),
+                 "holiday": column["holiday"]}
+                for column in columns
+            ]
+            rows.append(
+                {
+                    "employee": employee,
+                    "cells": cells,
+                    "hours": sum(c["assignment"].hours for c in cells if c["assignment"]),
+                    "inactive": not employee.is_active,
+                }
+            )
+
+        violations = check_schedule(schedule)
+        context.update(
+            columns=columns,
+            rows=rows,
+            has_assignments=bool(assignments),
+            unfilled_slots=schedule.unfilled_slots.select_related("shift_type", "skill"),
+            violations=violations,
+            error_count=sum(1 for v in violations if v.severity == SEVERITY_ERROR),
+            is_draft=schedule.status == Schedule.Status.DRAFT,
+        )
+        return context
+
+
+class ScheduleGenerateView(ManagerQuerysetMixin, SingleObjectMixin, View):
+    model = Schedule
+    http_method_names = ["post"]
+
+    def post(self, request, *args, **kwargs):
+        schedule = self.get_object()
+        keep_manual = request.POST.get("mode") != "scratch"
+        try:
+            solution = generate_schedule(schedule, keep_manual=keep_manual)
+        except ValidationError as error:
+            messages.error(request, "; ".join(error.messages))
+        except SolverError as error:
+            messages.error(request, str(error))
+        else:
+            count = len(solution.assignments)
+            missing = sum(s.missing_count for s in solution.shortages)
+            if solution.is_complete:
+                messages.success(
+                    request,
+                    _("Schedule generated: %(count)d assignments.") % {"count": count},
+                )
+            else:
+                messages.warning(
+                    request,
+                    _("Schedule generated: %(count)d assignments, %(missing)d positions could not be filled.")
+                    % {"count": count, "missing": missing},
+                )
+        return redirect("scheduling:schedule_detail", pk=schedule.pk)
+
+
+class ScheduleDeleteView(CrudDeleteMixin, DeleteView):
+    model = Schedule
+    title = _("Delete schedule")
+    list_url_name = "scheduling:schedule_list"
+    success_message = _("Schedule deleted.")
+
+    def get_queryset(self):
+        # Published schedules are history and cannot be deleted.
+        return super().get_queryset().filter(status=Schedule.Status.DRAFT)
