@@ -173,3 +173,14 @@ input.num { width: 72px; text-align: center; }
 .violation.error { background: #fee2e2; }
 .violation.warning { background: #fef3c7; }
 .ok { color: #166534; }
+
+/* ---------- Editable grid cells ---------- */
+.cell-link {
+  display: block;
+  min-width: 56px;
+  min-height: 22px;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+.cell-link:hover { background: #e0e7ff; }

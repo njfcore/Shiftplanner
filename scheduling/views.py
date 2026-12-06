@@ -1,6 +1,9 @@
+from datetime import date
+
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db.models import Count, ProtectedError, Q, RestrictedError
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.functional import cached_property
@@ -21,6 +24,7 @@ from accounts.permissions import ManagerRequiredMixin
 from organizations.mixins import OrganizationQuerysetMixin
 
 from .forms import (
+    CellForm,
     EmployeeForm,
     ScheduleForm,
     ShiftRequirementsForm,
@@ -31,12 +35,18 @@ from .models import (
     EmployeeProfile,
     Holiday,
     Schedule,
+    ShiftAssignment,
     ShiftRequirement,
     ShiftType,
     Skill,
     Weekday,
 )
-from .services import check_schedule, generate_schedule
+from .services import (
+    check_schedule,
+    generate_schedule,
+    publish_schedule,
+    unpublish_schedule,
+)
 from .solver import SEVERITY_ERROR, SolverError, is_holiday
 
 
@@ -299,8 +309,11 @@ class ScheduleDetailView(ManagerQuerysetMixin, DetailView):
         rows = []
         for employee in employees:
             cells = [
-                {"assignment": by_cell.get((employee.id, column["date"])),
-                 "holiday": column["holiday"]}
+                {
+                    "assignment": by_cell.get((employee.id, column["date"])),
+                    "holiday": column["holiday"],
+                    "date": column["date"],
+                }
                 for column in columns
             ]
             rows.append(
@@ -364,3 +377,115 @@ class ScheduleDeleteView(CrudDeleteMixin, DeleteView):
     def get_queryset(self):
         # Published schedules are history and cannot be deleted.
         return super().get_queryset().filter(status=Schedule.Status.DRAFT)
+
+
+class ScheduleCellView(ManagerRequiredMixin, FormView):
+    """Edit the shift of one employee on one day of a draft schedule."""
+
+    template_name = "scheduling/cell_form.html"
+    form_class = CellForm
+
+    @cached_property
+    def schedule(self):
+        return get_object_or_404(
+            Schedule.objects.for_organization(self.request.organization),
+            pk=self.kwargs["pk"],
+        )
+
+    @cached_property
+    def employee(self):
+        return get_object_or_404(
+            EmployeeProfile.objects.for_organization(self.request.organization)
+            .select_related("user"),
+            pk=self.kwargs["employee_pk"],
+        )
+
+    @cached_property
+    def day(self):
+        try:
+            day = date.fromisoformat(self.kwargs["day"])
+        except ValueError:
+            raise Http404("Invalid date.")
+        if not (self.schedule.start_date <= day <= self.schedule.end_date):
+            raise Http404("The date is outside the schedule.")
+        return day
+
+    @cached_property
+    def assignment(self):
+        return (
+            ShiftAssignment.objects.for_organization(self.request.organization)
+            .filter(schedule=self.schedule, employee=self.employee, date=self.day)
+            .select_related("shift_type")
+            .first()
+        )
+
+    def _guard(self):
+        # Touch every object first so that bad input is a 404.
+        self.schedule, self.employee, self.day
+        if self.schedule.status != Schedule.Status.DRAFT:
+            messages.error(
+                self.request,
+                _("Published schedules cannot be edited. Revert it to a draft first."),
+            )
+            return redirect("scheduling:schedule_detail", pk=self.schedule.pk)
+        return None
+
+    def get(self, request, *args, **kwargs):
+        return self._guard() or super().get(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        return self._guard() or super().post(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["shift_types"] = ShiftType.objects.for_organization(self.request.organization)
+        kwargs["current"] = self.assignment
+        return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(schedule=self.schedule, employee=self.employee, day=self.day)
+        return context
+
+    def form_valid(self, form):
+        shift_type = form.get_shift_type()
+        if shift_type is None:
+            if self.assignment is not None:
+                self.assignment.delete()
+                messages.success(self.request, _("Shift removed."))
+            else:
+                messages.info(self.request, _("Nothing to change."))
+        else:
+            ShiftAssignment.objects.update_or_create(
+                schedule=self.schedule,
+                employee=self.employee,
+                date=self.day,
+                defaults={
+                    "organization": self.request.organization,
+                    "shift_type": shift_type,
+                    "is_manual": True,
+                },
+            )
+            messages.success(self.request, _("Shift saved."))
+        return redirect("scheduling:schedule_detail", pk=self.schedule.pk)
+
+
+class SchedulePublishView(ManagerQuerysetMixin, SingleObjectMixin, View):
+    """Publish a draft schedule, or revert a published one to a draft."""
+
+    model = Schedule
+    http_method_names = ["post"]
+    action = "publish"
+
+    def post(self, request, *args, **kwargs):
+        schedule = self.get_object()
+        try:
+            if self.action == "publish":
+                publish_schedule(schedule, force=request.POST.get("force") == "1")
+                messages.success(request, _("Schedule published."))
+            else:
+                unpublish_schedule(schedule)
+                messages.success(request, _("Schedule reverted to a draft."))
+        except ValidationError as error:
+            messages.error(request, "; ".join(error.messages))
+        return redirect("scheduling:schedule_detail", pk=schedule.pk)    

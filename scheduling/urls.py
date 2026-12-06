@@ -55,4 +55,19 @@ urlpatterns = [
         views.ScheduleDeleteView.as_view(),
         name="schedule_delete",
     ),
+    path(
+        "schedules/<int:pk>/cell/<int:employee_pk>/<slug:day>/",
+        views.ScheduleCellView.as_view(),
+        name="schedule_cell",
+    ),
+    path(
+        "schedules/<int:pk>/publish/",
+        views.SchedulePublishView.as_view(),
+        name="schedule_publish",
+    ),
+    path(
+        "schedules/<int:pk>/unpublish/",
+        views.SchedulePublishView.as_view(action="unpublish"),
+        name="schedule_unpublish",
+    ),
 ]

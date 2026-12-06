@@ -12,22 +12,41 @@
 </div>
 <p class="hint">{{ schedule.start_date|date:"Y-m-d" }} - {{ schedule.end_date|date:"Y-m-d" }} ({{ schedule.days }} {% translate "days" %})</p>
 
-{% if is_draft %}
 <div class="page-actions">
+  {% if is_draft %}
   <form method="post" action="{% url 'scheduling:schedule_generate' schedule.pk %}" class="inline-form">
     {% csrf_token %}
     <button type="submit" name="mode" value="keep">{% translate "Generate (keep manual edits)" %}</button>
   </form>
-  {% translate "Discard all manual edits and rebuild from scratch?" as confirm_text %}
-  <form method="post" action="{% url 'scheduling:schedule_generate' schedule.pk %}" class="inline-form" onsubmit="return confirm('{{ confirm_text|escapejs }}')">
+  {% translate "Discard all manual edits and rebuild from scratch?" as scratch_text %}
+  <form method="post" action="{% url 'scheduling:schedule_generate' schedule.pk %}" class="inline-form" onsubmit="return confirm('{{ scratch_text|escapejs }}')">
     {% csrf_token %}
     <button type="submit" name="mode" value="scratch" class="btn-secondary">{% translate "Generate from scratch" %}</button>
   </form>
+  <form method="post" action="{% url 'scheduling:schedule_publish' schedule.pk %}" class="inline-form">
+    {% csrf_token %}
+    <button type="submit">{% translate "Publish" %}</button>
+  </form>
+  {% if error_count %}
+  {% translate "The schedule breaks hard rules. Publish anyway?" as force_text %}
+  <form method="post" action="{% url 'scheduling:schedule_publish' schedule.pk %}" class="inline-form" onsubmit="return confirm('{{ force_text|escapejs }}')">
+    {% csrf_token %}
+    <input type="hidden" name="force" value="1">
+    <button type="submit" class="btn-danger">{% translate "Publish anyway" %}</button>
+  </form>
+  {% endif %}
   <a class="danger" href="{% url 'scheduling:schedule_delete' schedule.pk %}">{% translate "Delete" %}</a>
+  {% else %}
+  {% translate "Revert this schedule to a draft?" as revert_text %}
+  <form method="post" action="{% url 'scheduling:schedule_unpublish' schedule.pk %}" class="inline-form" onsubmit="return confirm('{{ revert_text|escapejs }}')">
+    {% csrf_token %}
+    <button type="submit" class="btn-secondary">{% translate "Revert to draft" %}</button>
+  </form>
+  {% endif %}
 </div>
-{% endif %}
 
 {% if rows %}
+{% if is_draft %}<p class="hint">{% translate "Click a cell to change or remove a shift." %}</p>{% endif %}
 <div class="grid-wrap">
   <table class="table grid">
     <thead>
@@ -48,9 +67,9 @@
         </td>
         {% for cell in row.cells %}
         <td class="cell{% if cell.holiday %} holiday{% endif %}">
-          {% if cell.assignment %}
-          <span class="shift{% if cell.assignment.shift_type.is_night %} night{% endif %}{% if cell.assignment.is_manual %} manual{% endif %}" title="{{ cell.assignment.shift_type }}">{{ cell.assignment.shift_type.name }}</span>
-          {% endif %}
+          {% if is_draft %}<a class="cell-link" href="{% url 'scheduling:schedule_cell' schedule.pk row.employee.pk cell.date|date:'Y-m-d' %}">{% endif %}
+          {% if cell.assignment %}<span class="shift{% if cell.assignment.shift_type.is_night %} night{% endif %}{% if cell.assignment.is_manual %} manual{% endif %}" title="{{ cell.assignment.shift_type }}">{{ cell.assignment.shift_type.name }}</span>{% else %}&nbsp;{% endif %}
+          {% if is_draft %}</a>{% endif %}
         </td>
         {% endfor %}
         <td class="cell">{{ row.hours|floatformat:"-1" }}</td>
