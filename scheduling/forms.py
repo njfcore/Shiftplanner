@@ -256,4 +256,23 @@ class ScheduleForm(TenantModelForm):
                     _("A schedule can cover at most %(days)d days.")
                     % {"days": MAX_SCHEDULE_DAYS},
                 )
-        return cleaned                
+        return cleaned      
+
+
+class CellForm(forms.Form):
+    """Choose the shift of one employee on one day (or none)."""
+
+    shift = forms.ChoiceField(label=_("Shift"), required=False, widget=forms.RadioSelect)
+
+    def __init__(self, *args, shift_types, current=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        shift_types = list(shift_types)
+        self.shift_types = {str(s.pk): s for s in shift_types}
+        self.fields["shift"].choices = [("", _("Off (no shift)"))] + [
+            (str(s.pk), str(s)) for s in shift_types
+        ]
+        self.initial["shift"] = str(current.shift_type_id) if current else ""
+
+    def get_shift_type(self):
+        """The chosen ShiftType, or None for Off."""
+        return self.shift_types.get(self.cleaned_data.get("shift"))              

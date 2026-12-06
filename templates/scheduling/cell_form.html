@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Edit shift" %}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{% translate "Edit shift" %}</h1>
+  <p><strong>{{ employee.user.get_full_name }}</strong> - {{ day|date:"l j F Y" }}</p>
+  <p class="hint">{% translate "Choosing a shift marks it as a manual edit, so regenerating the schedule keeps it. Choose Off to remove the shift." %}</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_div }}
+    <div class="form-actions">
+      <button type="submit">{% translate "Save" %}</button>
+      <a class="btn btn-secondary" href="{% url 'scheduling:schedule_detail' schedule.pk %}">{% translate "Cancel" %}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

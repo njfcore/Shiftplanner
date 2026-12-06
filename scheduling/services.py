@@ -4,6 +4,7 @@ from datetime import timedelta
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
+from django.utils import timezone
 
 from .models import (
     Availability,
@@ -18,6 +19,7 @@ from .models import (
 )
 from .solver import (
     DEFAULT_MIN_REST_MINUTES,
+    SEVERITY_ERROR,
     Assignment,
     EmployeeInfo,
     Problem,
@@ -271,3 +273,45 @@ def check_schedule(schedule, *, min_rest_minutes=DEFAULT_MIN_REST_MINUTES):
         for a in schedule.assignments.all()
     ]
     return check_assignments(problem, assignments)
+
+def publish_schedule(schedule, *, force=False):
+    """Publish a draft schedule.
+
+    Refused when the schedule is empty, overlaps another published schedule
+    of the organization, or (unless forced) breaks a hard rule. Coverage
+    warnings never block publishing.
+    """
+    if schedule.status != Schedule.Status.DRAFT:
+        raise ValidationError(_("Only draft schedules can be published."))
+    if not schedule.assignments.exists():
+        raise ValidationError(_("The schedule is empty. Generate it first."))
+    overlapping = (
+        Schedule.objects.for_organization(schedule.organization)
+        .filter(
+            status=Schedule.Status.PUBLISHED,
+            start_date__lte=schedule.end_date,
+            end_date__gte=schedule.start_date,
+        )
+        .exclude(pk=schedule.pk)
+    )
+    if overlapping.exists():
+        raise ValidationError(_("Another published schedule overlaps this period."))
+    if not force:
+        errors = [v for v in check_schedule(schedule) if v.severity == SEVERITY_ERROR]
+        if errors:
+            raise ValidationError(
+                _("The schedule breaks %(count)d rule(s). Fix them or publish anyway.")
+                % {"count": len(errors)}
+            )
+    schedule.status = Schedule.Status.PUBLISHED
+    schedule.published_at = timezone.now()
+    schedule.save(update_fields=["status", "published_at"])
+
+
+def unpublish_schedule(schedule):
+    """Turn a published schedule back into an editable draft."""
+    if schedule.status != Schedule.Status.PUBLISHED:
+        raise ValidationError(_("Only published schedules can be reverted to a draft."))
+    schedule.status = Schedule.Status.DRAFT
+    schedule.published_at = None
+    schedule.save(update_fields=["status", "published_at"])
