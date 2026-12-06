@@ -1,0 +1,24 @@
+{% load i18n %}
+<table class="table">
+  <thead>
+    <tr>
+      <th>{% translate "Date" %}</th>
+      <th>{% translate "Day" %}</th>
+      <th>{% translate "Name" %}</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for holiday in holidays %}
+    <tr>
+      <td>{{ holiday.date|date:"Y-m-d" }}</td>
+      <td>{{ holiday.date|date:"l" }}</td>
+      <td>{{ holiday.name|default:"-" }}</td>
+      <td class="actions">
+        <a href="{% url 'scheduling:holiday_update' holiday.pk %}">{% translate "Edit" %}</a>
+        <a class="danger" href="{% url 'scheduling:holiday_delete' holiday.pk %}">{% translate "Delete" %}</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>

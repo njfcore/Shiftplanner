@@ -70,4 +70,33 @@ urlpatterns = [
         views.SchedulePublishView.as_view(action="unpublish"),
         name="schedule_unpublish",
     ),
+    path("leave/", views.LeaveListView.as_view(), name="leave_list"),
+    path("leave/new/", views.LeaveCreateView.as_view(), name="leave_create"),
+    path(
+        "leave/<int:pk>/approve/",
+        views.LeaveActionView.as_view(action="approve"),
+        name="leave_approve",
+    ),
+    path(
+        "leave/<int:pk>/reject/",
+        views.LeaveActionView.as_view(action="reject"),
+        name="leave_reject",
+    ),
+    path(
+        "leave/<int:pk>/cancel/",
+        views.LeaveActionView.as_view(action="cancel"),
+        name="leave_cancel",
+    ),
+    path("holidays/", views.HolidayListView.as_view(), name="holiday_list"),
+    path("holidays/new/", views.HolidayCreateView.as_view(), name="holiday_create"),
+    path(
+        "holidays/<int:pk>/edit/",
+        views.HolidayUpdateView.as_view(),
+        name="holiday_update",
+    ),
+    path(
+        "holidays/<int:pk>/delete/",
+        views.HolidayDeleteView.as_view(),
+        name="holiday_delete",
+    ),    
 ]

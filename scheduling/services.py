@@ -315,3 +315,12 @@ def unpublish_schedule(schedule):
     schedule.status = Schedule.Status.DRAFT
     schedule.published_at = None
     schedule.save(update_fields=["status", "published_at"])
+
+def leave_conflicts(leave):
+    """Assignments of the employee that fall inside the leave period."""
+    return ShiftAssignment.objects.filter(
+        organization_id=leave.organization_id,
+        employee_id=leave.employee_id,
+        date__gte=leave.start_date,
+        date__lte=leave.end_date,
+    ).select_related("schedule")    

@@ -2,10 +2,19 @@ from datetime import date
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.db.models import Count, ProtectedError, Q, RestrictedError
+from django.db.models import (
+    Case,
+    Count,
+    IntegerField,
+    ProtectedError,
+    Q,
+    RestrictedError,
+    When,
+)
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import (
@@ -26,6 +35,8 @@ from organizations.mixins import OrganizationQuerysetMixin
 from .forms import (
     CellForm,
     EmployeeForm,
+    HolidayForm,
+    LeaveRequestForm,
     ScheduleForm,
     ShiftRequirementsForm,
     ShiftTypeForm,
@@ -34,6 +45,7 @@ from .forms import (
 from .models import (
     EmployeeProfile,
     Holiday,
+    LeaveRequest,
     Schedule,
     ShiftAssignment,
     ShiftRequirement,
@@ -44,6 +56,7 @@ from .models import (
 from .services import (
     check_schedule,
     generate_schedule,
+    leave_conflicts,
     publish_schedule,
     unpublish_schedule,
 )
@@ -489,3 +502,133 @@ class SchedulePublishView(ManagerQuerysetMixin, SingleObjectMixin, View):
         except ValidationError as error:
             messages.error(request, "; ".join(error.messages))
         return redirect("scheduling:schedule_detail", pk=schedule.pk)    
+
+# ---- Leave requests ----
+
+
+def warn_about_conflicts(request, leave):
+    """Warn when an approved leave overlaps shifts that are already assigned."""
+    count = leave_conflicts(leave).count()
+    if count:
+        messages.warning(
+            request,
+            _(
+                "%(employee)s already has %(count)d assigned shift(s) during this "
+                "leave. Edit or regenerate the affected schedules."
+            )
+            % {"employee": leave.employee.user.get_full_name(), "count": count},
+        )
+
+
+class LeaveListView(ManagerQuerysetMixin, ListView):
+    model = LeaveRequest
+    template_name = "scheduling/leave_list.html"
+
+    @cached_property
+    def status(self):
+        value = self.request.GET.get("status", "")
+        return value if value in LeaveRequest.Status.values else ""
+
+    def get_queryset(self):
+        queryset = super().get_queryset().select_related("employee__user", "reviewed_by")
+        if self.status:
+            queryset = queryset.filter(status=self.status)
+        return queryset.annotate(
+            pending_first=Case(
+                When(status=LeaveRequest.Status.PENDING, then=0),
+                default=1,
+                output_field=IntegerField(),
+            )
+        ).order_by("pending_first", "-start_date")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["status"] = self.status
+        context["statuses"] = LeaveRequest.Status.choices
+        context["pending_count"] = (
+            LeaveRequest.objects.for_organization(self.request.organization)
+            .filter(status=LeaveRequest.Status.PENDING)
+            .count()
+        )
+        return context
+
+
+class LeaveCreateView(CrudFormMixin, CreateView):
+    model = LeaveRequest
+    form_class = LeaveRequestForm
+    title = _("New leave")
+    list_url_name = "scheduling:leave_list"
+
+    def form_valid(self, form):
+        leave = form.save()
+        if form.cleaned_data["approve_now"]:
+            leave.approve(self.request.user)
+            messages.success(self.request, _("Leave recorded and approved."))
+            warn_about_conflicts(self.request, leave)
+        else:
+            messages.success(self.request, _("Leave request recorded as pending."))
+        return redirect(self.get_success_url())
+
+
+class LeaveActionView(ManagerQuerysetMixin, SingleObjectMixin, View):
+    """Approve, reject or cancel a leave request (POST only)."""
+
+    model = LeaveRequest
+    http_method_names = ["post"]
+    action = "approve"
+
+    def post(self, request, *args, **kwargs):
+        leave = self.get_object()
+        try:
+            if self.action == "approve":
+                leave.approve(request.user)
+                messages.success(request, _("Leave request approved."))
+                warn_about_conflicts(request, leave)
+            elif self.action == "reject":
+                leave.reject(request.user)
+                messages.success(request, _("Leave request rejected."))
+            else:
+                leave.cancel(request.user)
+                messages.success(request, _("Leave request cancelled."))
+        except ValidationError as error:
+            messages.error(request, "; ".join(error.messages))
+        return redirect("scheduling:leave_list")
+
+
+# ---- Holidays ----
+
+
+class HolidayListView(ManagerQuerysetMixin, ListView):
+    model = Holiday
+    template_name = "scheduling/holiday_list.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        today = timezone.localdate()
+        holidays = list(context["object_list"])
+        context["upcoming"] = [h for h in holidays if h.date >= today]
+        context["past"] = [h for h in reversed(holidays) if h.date < today]
+        return context
+
+
+class HolidayCreateView(CrudFormMixin, CreateView):
+    model = Holiday
+    form_class = HolidayForm
+    title = _("New holiday")
+    list_url_name = "scheduling:holiday_list"
+    success_message = _("Holiday saved.")
+
+
+class HolidayUpdateView(CrudFormMixin, UpdateView):
+    model = Holiday
+    form_class = HolidayForm
+    title = _("Edit holiday")
+    list_url_name = "scheduling:holiday_list"
+    success_message = _("Holiday updated.")
+
+
+class HolidayDeleteView(CrudDeleteMixin, DeleteView):
+    model = Holiday
+    title = _("Delete holiday")
+    list_url_name = "scheduling:holiday_list"
+    success_message = _("Holiday deleted.")    

@@ -184,3 +184,23 @@ input.num { width: 72px; text-align: center; }
   text-decoration: none;
 }
 .cell-link:hover { background: #e0e7ff; }
+
+/* ---------- Leave requests and holidays ---------- */
+.badge.bad { background: #fee2e2; }
+.filters { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.filters a {
+  text-decoration: none;
+  padding: 4px 12px;
+  border-radius: 12px;
+  color: var(--text);
+}
+.filters a:hover { background: #eef2ff; }
+.filters a.active { background: #e0e7ff; font-weight: 600; }
+.link-btn {
+  background: none;
+  color: var(--primary);
+  padding: 0;
+  border-radius: 0;
+}
+.link-btn.danger { color: var(--danger); }
+.table .actions .inline-form { margin-inline-start: 12px; }

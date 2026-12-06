@@ -365,7 +365,17 @@ class LeaveRequest(TenantModel):
     def reject(self, reviewer):
         self._review(reviewer, self.Status.REJECTED)
 
-
+    def cancel(self, reviewer):
+        """Withdraw a pending or approved request (it no longer blocks work)."""
+        if self.status not in (self.Status.PENDING, self.Status.APPROVED):
+            raise ValidationError(_("Only pending or approved requests can be cancelled."))
+        if reviewer.organization_id != self.organization_id:
+            raise ValidationError(_("The reviewer must belong to the same organization."))
+        self.status = self.Status.CANCELLED
+        self.reviewed_by = reviewer
+        self.reviewed_at = timezone.now()
+        self.save()
+        
 def _organization_errors(instance, field_names):
     """Return a ValidationError dict for related objects of another organization."""
     errors = {}
