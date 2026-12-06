@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Holidays" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{% translate "Holidays" %}</h1>
+  <a class="btn" href="{% url 'scheduling:holiday_create' %}">{% translate "New holiday" %}</a>
+</div>
+<p class="hint">{% translate "Fridays are always holidays. Add the other official holidays here. Shifts on holidays are shared fairly between employees." %}</p>
+
+<h2 class="section-title">{% translate "Upcoming" %}</h2>
+{% if upcoming %}
+  {% include "scheduling/_holiday_table.html" with holidays=upcoming %}
+{% else %}
+  <p class="empty">{% translate "No upcoming holidays." %}</p>
+{% endif %}
+
+<h2 class="section-title">{% translate "Past" %}</h2>
+{% if past %}
+  {% include "scheduling/_holiday_table.html" with holidays=past %}
+{% else %}
+  <p class="empty">{% translate "No past holidays." %}</p>
+{% endif %}
+{% endblock %}

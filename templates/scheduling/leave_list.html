@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Leave requests" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{% translate "Leave requests" %}</h1>
+  <a class="btn" href="{% url 'scheduling:leave_create' %}">{% translate "New leave" %}</a>
+</div>
+
+{% if pending_count %}
+<p class="hint">{% blocktranslate count counter=pending_count %}{{ counter }} request is waiting for your decision.{% plural %}{{ counter }} requests are waiting for your decision.{% endblocktranslate %}</p>
+{% endif %}
+
+<div class="filters">
+  <a href="{% url 'scheduling:leave_list' %}" class="{% if not status %}active{% endif %}">{% translate "All" %}</a>
+  {% for key, label in statuses %}
+  <a href="?status={{ key }}" class="{% if status == key %}active{% endif %}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+{% translate "Cancel this leave request?" as cancel_text %}
+{% if object_list %}
+<table class="table">
+  <thead>
+    <tr>
+      <th>{% translate "Employee" %}</th>
+      <th>{% translate "Period" %}</th>
+      <th>{% translate "Days" %}</th>
+      <th>{% translate "Reason" %}</th>
+      <th>{% translate "Status" %}</th>
+      <th>{% translate "Reviewed by" %}</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for leave in object_list %}
+    <tr>
+      <td>{{ leave.employee.user.get_full_name }}</td>
+      <td>{{ leave.start_date|date:"Y-m-d" }} - {{ leave.end_date|date:"Y-m-d" }}</td>
+      <td>{{ leave.days }}</td>
+      <td>{{ leave.reason|truncatechars:40|default:"-" }}</td>
+      <td><span class="badge{% if leave.status == 'pending' %} draft{% elif leave.status == 'rejected' %} bad{% elif leave.status == 'cancelled' %} off{% endif %}">{{ leave.get_status_display }}</span></td>
+      <td>
+        {% if leave.reviewed_by %}{{ leave.reviewed_by.get_full_name }}<br><span class="hint">{{ leave.reviewed_at|date:"Y-m-d H:i" }}</span>{% else %}-{% endif %}
+      </td>
+      <td class="actions">
+        {% if leave.status == 'pending' %}
+        <form method="post" action="{% url 'scheduling:leave_approve' leave.pk %}" class="inline-form">
+          {% csrf_token %}
+          <button type="submit" class="link-btn">{% translate "Approve" %}</button>
+        </form>
+        <form method="post" action="{% url 'scheduling:leave_reject' leave.pk %}" class="inline-form">
+          {% csrf_token %}
+          <button type="submit" class="link-btn danger">{% translate "Reject" %}</button>
+        </form>
+        {% endif %}
+        {% if leave.status == 'pending' or leave.status == 'approved' %}
+        <form method="post" action="{% url 'scheduling:leave_cancel' leave.pk %}" class="inline-form" onsubmit="return confirm('{{ cancel_text|escapejs }}')">
+          {% csrf_token %}
+          <button type="submit" class="link-btn danger">{% translate "Cancel" %}</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">{% translate "No leave requests." %}</p>
+{% endif %}
+{% endblock %}

@@ -10,6 +10,8 @@ from organizations.forms import TenantModelForm
 
 from .models import (
     EmployeeProfile,
+    Holiday,
+    LeaveRequest,
     Schedule,
     ShiftRequirement,
     ShiftType,
@@ -276,3 +278,58 @@ class CellForm(forms.Form):
     def get_shift_type(self):
         """The chosen ShiftType, or None for Off."""
         return self.shift_types.get(self.cleaned_data.get("shift"))              
+
+
+class LeaveRequestForm(TenantModelForm):
+    """A manager records a leave for an employee."""
+
+    approve_now = forms.BooleanField(
+        label=_("Approve immediately"),
+        required=False,
+        initial=True,
+        help_text=_("Untick to keep the request pending for a later decision."),
+    )
+
+    class Meta:
+        model = LeaveRequest
+        fields = ["employee", "start_date", "end_date", "reason"]
+        widgets = {
+            "start_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "end_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "reason": forms.Textarea(attrs={"rows": 3}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["employee"].queryset = (
+            self.fields["employee"].queryset.filter(is_active=True).select_related("user")
+        )
+
+    def clean(self):
+        cleaned = super().clean()
+        employee = cleaned.get("employee")
+        start = cleaned.get("start_date")
+        end = cleaned.get("end_date")
+        if start and end:
+            if end < start:
+                self.add_error("end_date", _("The end date cannot be before the start date."))
+            elif employee is not None:
+                overlapping = LeaveRequest.objects.for_organization(self.organization).filter(
+                    employee=employee,
+                    status__in=[LeaveRequest.Status.PENDING, LeaveRequest.Status.APPROVED],
+                    start_date__lte=end,
+                    end_date__gte=start,
+                )
+                if overlapping.exists():
+                    self.add_error(
+                        "end_date",
+                        _("This employee already has a leave request overlapping these dates."),
+                    )
+        return cleaned
+
+
+class HolidayForm(TenantModelForm):
+    class Meta:
+        model = Holiday
+        fields = ["date", "name"]
+        widgets = {"date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}    
