@@ -1,8 +1,46 @@
 {% extends "base.html" %}
-{% block title %}Dashboard{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Dashboard" %}{% endblock %}
 {% block content %}
 <div class="card">
   <h1>{{ request.organization.name }}</h1>
   <p>{{ user.get_full_name }} - {{ user.get_role_display }}</p>
 </div>
+
+{% if profile %}
+<h2 class="section-title">{% translate "Next shift" %}</h2>
+{% if next_shift %}
+<div class="card">
+  <p>
+    <strong>{{ next_shift.date|date:"l j F" }}</strong>
+    <span class="shift{% if next_shift.shift_type.is_night %} night{% endif %}">{{ next_shift.shift_type.name }}</span>
+    {{ next_shift.shift_type.start_time|time:"H:i" }} - {{ next_shift.shift_type.end_time|time:"H:i" }}
+    {% if next_shift_current %}<span class="badge">{% translate "In progress" %}</span>{% endif %}
+  </p>
+</div>
+{% else %}
+<p class="empty">{% translate "No upcoming shifts in published schedules." %}</p>
+{% endif %}
+
+<h2 class="section-title">{% translate "This week" %}</h2>
+<table class="table">
+  <tbody>
+    {% for day in week_days %}
+    <tr class="{% if day.today %}today{% endif %}{% if day.holiday %} holiday{% endif %}">
+      <td>{{ day.date|date:"l j M" }}{% if day.holiday %} <span class="badge draft">{% translate "Holiday" %}</span>{% endif %}</td>
+      <td>
+        {% if day.assignment %}
+          <span class="shift{% if day.assignment.shift_type.is_night %} night{% endif %}">{{ day.assignment.shift_type.name }}</span>
+          {{ day.assignment.shift_type.start_time|time:"H:i" }} - {{ day.assignment.shift_type.end_time|time:"H:i" }}
+        {% endif %}
+        {% if day.leave %}<span class="badge off">{% translate "On leave" %}</span>{% endif %}
+        {% if not day.assignment and not day.leave %}<span class="empty">{% translate "Off" %}</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="hint">{% translate "Hours this week" %}: {{ week_hours|floatformat:"-1" }}</p>
+<a class="btn" href="{% url 'me:calendar' %}">{% translate "Open my schedule" %}</a>
+{% endif %}
 {% endblock %}

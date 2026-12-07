@@ -87,3 +87,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     @property
     def is_manager(self):
         return self.role in self.MANAGER_ROLES
+
+    @property
+    def employee(self):
+        """The scheduling profile of this user, or None (managers have none)."""
+        return getattr(self, "employee_profile", None)

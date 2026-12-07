@@ -22,6 +22,7 @@ from accounts.views import DashboardView
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("accounts.urls")),
-    path("", DashboardView.as_view(), name="dashboard"),
     path("manage/", include("scheduling.urls")),
+    path("my/", include("scheduling.employee_urls")),
+    path("", DashboardView.as_view(), name="dashboard"),
 ]
