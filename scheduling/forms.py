@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from accounts.models import User
@@ -9,6 +10,7 @@ from accounts.phone import normalize_phone, validate_phone
 from organizations.forms import TenantModelForm
 
 from .models import (
+    Availability,
     EmployeeProfile,
     Holiday,
     LeaveRequest,
@@ -26,6 +28,7 @@ STAFF_ROLE_CHOICES = [
 ]
 
 MAX_SCHEDULE_DAYS = 62
+MAX_LEAVE_DAYS = 60
 
 
 class SkillForm(TenantModelForm):
@@ -333,3 +336,77 @@ class HolidayForm(TenantModelForm):
         model = Holiday
         fields = ["date", "name"]
         widgets = {"date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}    
+
+
+class MyLeaveForm(TenantModelForm):
+    """An employee asks for leave; the manager decides."""
+
+    class Meta:
+        model = LeaveRequest
+        fields = ["start_date", "end_date", "reason"]
+        widgets = {
+            "start_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "end_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "reason": forms.Textarea(attrs={"rows": 3}),
+        }
+
+    def __init__(self, *args, employee, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.employee = employee
+        self.instance.employee = employee
+
+    def clean(self):
+        cleaned = super().clean()
+        start = cleaned.get("start_date")
+        end = cleaned.get("end_date")
+        if not (start and end):
+            return cleaned
+        if end < start:
+            self.add_error("end_date", _("The end date cannot be before the start date."))
+        elif start < timezone.localdate():
+            self.add_error("start_date", _("Leave cannot start in the past."))
+        elif (end - start).days + 1 > MAX_LEAVE_DAYS:
+            self.add_error(
+                "end_date",
+                _("A single request can cover at most %(days)d days.")
+                % {"days": MAX_LEAVE_DAYS},
+            )
+        elif (
+            LeaveRequest.objects.for_organization(self.organization)
+            .overlapping(self.employee, start, end)
+            .exists()
+        ):
+            self.add_error(
+                "end_date", _("You already have a leave request overlapping these dates.")
+            )
+        return cleaned
+
+
+class AvailabilityForm(TenantModelForm):
+    """A weekly window in which an employee can or cannot work."""
+
+    class Meta:
+        model = Availability
+        fields = ["weekday", "kind", "start_time", "end_time"]
+        widgets = {
+            "start_time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+            "end_time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+        }
+
+    def __init__(self, *args, employee, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.employee_id is None:
+            self.instance.employee = employee
+        self.fields["kind"].help_text = _(
+            "Unavailable: you are never scheduled in this window. Available: if you "
+            "add available windows for a weekday, you are scheduled only inside them "
+            "on that day."
+        )
+
+    def clean(self):
+        cleaned = super().clean()
+        start = cleaned.get("start_time")
+        end = cleaned.get("end_time")
+        if start is not None and end is not None and start == end:
+            self.add_error("end_time", _("End time must differ from the start time."))
+        return cleaned        

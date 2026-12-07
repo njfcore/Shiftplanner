@@ -1,6 +1,9 @@
 from django.contrib.auth import login
+from django.contrib.auth import views as auth_views
+from django.contrib.messages.views import SuccessMessageMixin
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import FormView, TemplateView
 
 from organizations.mixins import OrganizationRequiredMixin
@@ -44,3 +47,11 @@ class DashboardView(OrganizationRequiredMixin, TemplateView):
         if profile is not None and profile.is_active:
             context.update(selectors.dashboard_data(profile))
         return context
+
+
+class PasswordChangeView(SuccessMessageMixin, auth_views.PasswordChangeView):
+    """Any logged-in user can change their own password."""
+
+    template_name = "accounts/password_change.html"
+    success_url = reverse_lazy("dashboard")
+    success_message = _("Your password was changed.")    
