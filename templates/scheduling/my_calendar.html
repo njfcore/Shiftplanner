@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "My schedule" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{% translate "My schedule" %}</h1>
+  <div class="filters">
+    <a href="{{ week_url }}" class="{% if mode == 'week' %}active{% endif %}">{% translate "Week" %}</a>
+    <a href="{{ month_url }}" class="{% if mode == 'month' %}active{% endif %}">{% translate "Month" %}</a>
+  </div>
+</div>
+
+<div class="cal-nav">
+  <a class="btn btn-secondary" href="{{ previous_url }}">&lsaquo; {% translate "Previous" %}</a>
+  <a class="btn btn-secondary" href="{{ today_url }}">{% translate "Today" %}</a>
+  <a class="btn btn-secondary" href="{{ next_url }}">{% translate "Next" %} &rsaquo;</a>
+  <strong class="cal-title">{% if mode == 'week' %}{{ start|date:"j M" }} - {{ end|date:"j M Y" }}{% else %}{{ first|date:"F Y" }}{% endif %}</strong>
+</div>
+
+{% if mode == 'week' %}
+<table class="table">
+  <thead>
+    <tr>
+      <th>{% translate "Day" %}</th>
+      <th>{% translate "Shift" %}</th>
+      <th>{% translate "Coworkers" %}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for day in days %}
+    <tr class="{% if day.today %}today{% endif %}{% if day.holiday %} holiday{% endif %}">
+      <td>
+        {{ day.date|date:"l" }}<br><span class="hint">{{ day.date|date:"j M" }}</span>
+        {% if day.holiday %}<span class="badge draft">{% translate "Holiday" %}</span>{% endif %}
+      </td>
+      <td>
+        {% if day.assignment %}
+          <span class="shift{% if day.assignment.shift_type.is_night %} night{% endif %}">{{ day.assignment.shift_type.name }}</span>
+          {{ day.assignment.shift_type.start_time|time:"H:i" }} - {{ day.assignment.shift_type.end_time|time:"H:i" }}
+        {% endif %}
+        {% if day.leave %}<span class="badge off">{% translate "On leave" %}</span>{% endif %}
+        {% if not day.assignment and not day.leave %}<span class="empty">{% translate "Off" %}</span>{% endif %}
+      </td>
+      <td>
+        {% for coworker in day.coworkers %}{{ coworker }}{% if not forloop.last %}, {% endif %}{% empty %}{% if day.assignment %}<span class="empty">-</span>{% endif %}{% endfor %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="hint">{% translate "Hours this week" %}: {{ hours|floatformat:"-1" }}</p>
+
+{% else %}
+<table class="table grid month">
+  <thead>
+    <tr>
+      {% for day in weeks.0 %}<th class="cell">{{ day.date|date:"D" }}</th>{% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for week in weeks %}
+    <tr>
+      {% for day in week %}
+      <td class="cell{% if not day.in_month %} other{% endif %}{% if day.holiday %} holiday{% endif %}{% if day.today %} today{% endif %}">
+        <a class="cell-link" href="?mode=week&date={{ day.date|date:'Y-m-d' }}">
+          <div class="daynum">{{ day.date|date:"j" }}</div>
+          {% if day.assignment %}
+            <span class="shift{% if day.assignment.shift_type.is_night %} night{% endif %}">{{ day.assignment.shift_type.name }}</span>
+          {% elif day.leave %}
+            <span class="badge off">{% translate "Leave" %}</span>
+          {% endif %}
+        </a>
+      </td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="hint">{% translate "Hours this month" %}: {{ hours|floatformat:"-1" }}</p>
+{% endif %}
+{% endblock %}

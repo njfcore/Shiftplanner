@@ -21,3 +21,14 @@ class ManagerRequiredMixin(RoleRequiredMixin):
     """Owners and branch managers only."""
 
     allowed_roles = User.MANAGER_ROLES
+
+
+class EmployeeRequiredMixin(OrganizationRequiredMixin):
+    """Users with an active employee profile only."""
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            profile = request.user.employee
+            if profile is None or not profile.is_active:
+                raise PermissionDenied
+        return super().dispatch(request, *args, **kwargs)    

@@ -4,6 +4,7 @@ from django.urls import reverse_lazy
 from django.views.generic import FormView, TemplateView
 
 from organizations.mixins import OrganizationRequiredMixin
+from scheduling import selectors
 
 from .forms import SignupForm
 
@@ -36,3 +37,10 @@ class DashboardView(OrganizationRequiredMixin, TemplateView):
         ):
             return redirect("admin:index")
         return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        profile = self.request.user.employee
+        if profile is not None and profile.is_active:
+            context.update(selectors.dashboard_data(profile))
+        return context
