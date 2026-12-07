@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "My availability" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{% translate "My availability" %}</h1>
+  <a class="btn" href="{% url 'me:availability_create' %}">{% translate "New window" %}</a>
+</div>
+<p class="hint">{% translate "Tell the scheduler when you cannot work. An Unavailable window keeps you off shifts that overlap it. If you add Available windows for a weekday, you are scheduled only inside them on that day; a weekday with no Available window is open all day. Changes apply to schedules generated from now on." %}</p>
+
+{% for day in days %}
+<h2 class="section-title">{{ day.label }}</h2>
+{% if day.windows %}
+<table class="table">
+  <tbody>
+    {% for window in day.windows %}
+    <tr>
+      <td>
+        {{ window.start_time|time:"H:i" }} - {{ window.end_time|time:"H:i" }}
+        {% if window.crosses_midnight %}<span class="hint">{% translate "ends next day" %}</span>{% endif %}
+      </td>
+      <td>
+        {% if window.kind == 'available' %}<span class="badge">{{ window.get_kind_display }}</span>
+        {% else %}<span class="badge bad">{{ window.get_kind_display }}</span>{% endif %}
+      </td>
+      <td class="actions">
+        <a href="{% url 'me:availability_update' window.pk %}">{% translate "Edit" %}</a>
+        <a class="danger" href="{% url 'me:availability_delete' window.pk %}">{% translate "Delete" %}</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">{% translate "No windows: you are open all day." %}</p>
+{% endif %}
+{% endfor %}
+{% endblock %}

@@ -214,3 +214,6 @@ td.today { outline: 2px solid var(--primary); outline-offset: -2px; }
 .table.month td.cell { height: 72px; width: 14%; vertical-align: top; }
 .table.month td.other { opacity: 0.45; }
 .daynum { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+
+/* ---------- Header links ---------- */
+.header-user a { color: var(--muted); font-size: 14px; }

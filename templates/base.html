@@ -13,6 +13,7 @@
     {% if user.is_authenticated %}
       <div class="header-user">
         <span>{{ user.get_short_name }}</span>
+        <a href="{% url 'accounts:password_change' %}">{% translate "Change password" %}</a>
         <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
           {% csrf_token %}
           <button type="submit">{% translate "Log out" %}</button>
@@ -25,7 +26,9 @@
       <nav class="sidebar">
         <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">{% translate "Dashboard" %}</a>
         {% if user.employee %}
-        <a href="{% url 'me:calendar' %}" class="{% if request.resolver_match.namespace == 'me' %}active{% endif %}">{% translate "My schedule" %}</a>
+        <a href="{% url 'me:calendar' %}" class="{% if request.resolver_match.namespace == 'me' and request.resolver_match.url_name == 'calendar' %}active{% endif %}">{% translate "My schedule" %}</a>
+        <a href="{% url 'me:leave_list' %}" class="{% if request.resolver_match.namespace == 'me' and 'leave' in request.resolver_match.url_name %}active{% endif %}">{% translate "My leave" %}</a>
+        <a href="{% url 'me:availability_list' %}" class="{% if request.resolver_match.namespace == 'me' and 'availability' in request.resolver_match.url_name %}active{% endif %}">{% translate "My availability" %}</a>
         {% endif %}
         {% if user.is_manager %}
         <a href="{% url 'scheduling:schedule_list' %}" class="{% if request.resolver_match.namespace == 'scheduling' and 'schedule' in request.resolver_match.url_name %}active{% endif %}">{% translate "Schedules" %}</a>

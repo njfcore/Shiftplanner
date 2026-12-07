@@ -287,6 +287,15 @@ class LeaveQuerySet(TenantQuerySet):
         """Leave requests whose date range includes the given day."""
         return self.filter(start_date__lte=day, end_date__gte=day)
 
+    def overlapping(self, employee, start, end):
+        """Pending or approved requests of the employee that overlap [start, end]."""
+        return self.filter(
+            employee=employee,
+            status__in=[LeaveRequest.Status.PENDING, LeaveRequest.Status.APPROVED],
+            start_date__lte=end,
+            end_date__gte=start,
+        )    
+
 
 class LeaveRequest(TenantModel):
     """A leave request of an employee, reviewed by a manager."""
@@ -375,6 +384,13 @@ class LeaveRequest(TenantModel):
         self.reviewed_by = reviewer
         self.reviewed_at = timezone.now()
         self.save()
+
+    def withdraw(self):
+        """The employee takes back their own pending request."""
+        if self.status != self.Status.PENDING:
+            raise ValidationError(_("Only pending requests can be withdrawn."))
+        self.status = self.Status.CANCELLED
+        self.save(update_fields=["status"])        
         
 def _organization_errors(instance, field_names):
     """Return a ValidationError dict for related objects of another organization."""

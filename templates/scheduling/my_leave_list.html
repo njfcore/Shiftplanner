@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "My leave" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{% translate "My leave" %}</h1>
+  <a class="btn" href="{% url 'me:leave_create' %}">{% translate "Request leave" %}</a>
+</div>
+<p class="hint">{% translate "Your manager reviews each request. Only approved leave keeps you off the schedule. You can withdraw a request while it is pending." %}</p>
+
+{% translate "Withdraw this request?" as withdraw_text %}
+{% if object_list %}
+<table class="table">
+  <thead>
+    <tr>
+      <th>{% translate "Period" %}</th>
+      <th>{% translate "Days" %}</th>
+      <th>{% translate "Reason" %}</th>
+      <th>{% translate "Status" %}</th>
+      <th>{% translate "Reviewed by" %}</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for leave in object_list %}
+    <tr>
+      <td>{{ leave.start_date|date:"Y-m-d" }} - {{ leave.end_date|date:"Y-m-d" }}</td>
+      <td>{{ leave.days }}</td>
+      <td>{{ leave.reason|truncatechars:40|default:"-" }}</td>
+      <td><span class="badge{% if leave.status == 'pending' %} draft{% elif leave.status == 'rejected' %} bad{% elif leave.status == 'cancelled' %} off{% endif %}">{{ leave.get_status_display }}</span></td>
+      <td>
+        {% if leave.reviewed_by %}{{ leave.reviewed_by.get_full_name }}<br><span class="hint">{{ leave.reviewed_at|date:"Y-m-d H:i" }}</span>{% else %}-{% endif %}
+      </td>
+      <td class="actions">
+        {% if leave.status == 'pending' %}
+        <form method="post" action="{% url 'me:leave_cancel' leave.pk %}" class="inline-form" onsubmit="return confirm('{{ withdraw_text|escapejs }}')">
+          {% csrf_token %}
+          <button type="submit" class="link-btn danger">{% translate "Withdraw" %}</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">{% translate "You have not requested any leave yet." %}</p>
+{% endif %}
+{% endblock %}
