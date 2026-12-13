@@ -1,0 +1,93 @@
+/* Responsive layer. Loaded after style.css; desktop looks the same. */
+
+.header-brand { display: flex; align-items: center; gap: 12px; }
+.nav-toggle {
+  display: none;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* ---------- Tablets and phones ---------- */
+@media (max-width: 768px) {
+  .site-header { padding: 10px 14px; gap: 8px; }
+  .header-user { gap: 8px; }
+  .header-user > span { display: none; }
+
+  /* Collapsible menu (only when JavaScript is available) */
+  .layout { flex-direction: column; min-height: 0; }
+  .sidebar {
+    width: 100%;
+    padding: 4px 0;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar a { padding: 12px 20px; }
+  .js .sidebar { display: none; }
+  .js .sidebar.open { display: block; }
+  .js .nav-toggle { display: inline-flex; align-items: center; }
+
+  .content { padding: 16px 12px; max-width: none; }
+  main.auth { margin: 16px auto; }
+  .card { padding: 16px; }
+
+  .page-header { flex-wrap: wrap; gap: 8px; }
+  .page-header h1 { font-size: 20px; }
+  .page-actions .inline-form { flex: 1 1 auto; }
+  .page-actions .inline-form button { width: 100%; }
+
+  /* Wide tables scroll sideways instead of breaking the page */
+  .table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .table.grid, .table.month { display: table; }
+  .table th, .table td { padding: 8px 10px; }
+  .table .actions { white-space: normal; }
+  .table .actions a, .table .actions .link-btn { display: inline-block; padding: 8px 4px; }
+
+  /* The schedule grid keeps the employee column in view while scrolling */
+  .table.grid th:first-child,
+  .table.grid td:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: var(--surface);
+  }
+  .table.grid thead th:first-child { background: #fafafa; }
+
+  /* Touch friendly forms. 16px stops iOS from zooming into fields. */
+  input, select, textarea { font-size: 16px; padding: 10px; }
+  input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; }
+  .btn, button { padding: 10px 16px; }
+  .link-btn { padding: 8px 4px; }
+  .form-actions { flex-wrap: wrap; }
+  .form-actions .btn, .form-actions button { flex: 1 1 auto; text-align: center; }
+  input.num { width: 56px; padding: 8px 4px; }
+  .filters a { padding: 8px 12px; }
+
+  /* Employee calendar */
+  .cal-nav { gap: 6px; }
+  .cal-nav .btn { flex: 1 1 0; padding: 8px 6px; text-align: center; }
+  .cal-title { flex-basis: 100%; margin: 4px 0 0; text-align: center; }
+
+  .violation { font-size: 14px; }
+}
+
+/* ---------- Small phones ---------- */
+@media (max-width: 480px) {
+  .table.month th { padding: 6px 2px; font-size: 11px; }
+  .table.month td.cell { height: 56px; padding: 2px; }
+  .table.month .shift {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 1px 4px;
+    font-size: 10px;
+    border-radius: 6px;
+  }
+  .table.month .badge { font-size: 10px; padding: 1px 4px; }
+  .daynum { font-size: 11px; }
+}

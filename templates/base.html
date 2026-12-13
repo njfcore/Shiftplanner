@@ -3,13 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2563eb">
   <title>{% block title %}Shift Planner{% endblock %}</title>
+  <script>document.documentElement.classList.add('js');</script>
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="{% url 'dashboard' %}">Shift Planner</a>
+    <div class="header-brand">
+      {% if user.is_authenticated and request.organization %}
+      <button type="button" class="nav-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="{% translate 'Menu' %}">&#9776;</button>
+      {% endif %}
+      <a class="brand" href="{% url 'dashboard' %}">Shift Planner</a>
+    </div>
     {% if user.is_authenticated %}
       <div class="header-user">
         <span>{{ user.get_short_name }}</span>
@@ -23,7 +31,7 @@
   </header>
   <div class="layout">
     {% if user.is_authenticated and request.organization %}
-      <nav class="sidebar">
+      <nav class="sidebar" id="main-nav">
         <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">{% translate "Dashboard" %}</a>
         {% if user.employee %}
         <a href="{% url 'me:calendar' %}" class="{% if request.resolver_match.namespace == 'me' and request.resolver_match.url_name == 'calendar' %}active{% endif %}">{% translate "My schedule" %}</a>
@@ -52,5 +60,6 @@
       {% block content %}{% endblock %}
     </main>
   </div>
+  <script src="{% static 'js/nav.js' %}"></script>
 </body>
 </html>
