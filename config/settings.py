@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+import sys
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -108,7 +109,11 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+# Tests assert English texts, so they run in English; the site is Persian.
+TESTING = len(sys.argv) > 1 and sys.argv[1] == "test"
+
+LANGUAGE_CODE = "en-us" if TESTING else "fa"
+LOCALE_PATHS = [BASE_DIR / "locale"]
 
 TIME_ZONE = 'Asia/Tehran'
 
