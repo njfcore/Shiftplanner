@@ -1,6 +1,8 @@
 from collections import defaultdict
 from datetime import datetime, timedelta
 
+from django.utils.translation import gettext as _
+
 from ortools.sat.python import cp_model
 
 from .data import Assignment, Shortage, Solution, is_holiday
@@ -54,14 +56,19 @@ def _explain(problem, requirement, skill_id, needed):
         if (e.id, requirement.day, requirement.shift_id) not in problem.unavailable
         and (skill_id is None or skill_id in e.skill_ids)
     ]
-    with_skill = "" if skill_id is None else " with this skill"
     if not eligible:
         if skill_id is None:
-            return "No employee is available."
-        return "No available employee has this skill."
+            return _("No employee is available.")
+        return _("No available employee has this skill.")
     if len(eligible) < needed:
-        return f"Only {len(eligible)} available employee(s){with_skill} could work this shift."
-    return (
+        if skill_id is None:
+            return _(
+                "Only %(count)d available employee(s) could work this shift."
+            ) % {"count": len(eligible)}
+        return _(
+            "Only %(count)d available employee(s) with this skill could work this shift."
+        ) % {"count": len(eligible)}
+    return _(
         "Eligible employees are already assigned elsewhere or would exceed "
         "their weekly hour or rest limits."
     )

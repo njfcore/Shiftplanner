@@ -62,7 +62,7 @@
     <tr>
       {% for day in week %}
       <td class="cell{% if not day.in_month %} other{% endif %}{% if day.holiday %} holiday{% endif %}{% if day.today %} today{% endif %}">
-        <a class="cell-link" href="?mode=week&date={{ day.date|date:'Y-m-d' }}">
+        <a class="cell-link" href="?mode=week&date={{ day.date|isodate }}">
           <div class="daynum">{{ day.date|date:"j" }}</div>
           {% if day.assignment %}
             <span class="shift{% if day.assignment.shift_type.is_night %} night{% endif %}">{{ day.assignment.shift_type.name }}</span>

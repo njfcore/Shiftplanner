@@ -67,7 +67,7 @@
         </td>
         {% for cell in row.cells %}
         <td class="cell{% if cell.holiday %} holiday{% endif %}">
-          {% if is_draft %}<a class="cell-link" href="{% url 'scheduling:schedule_cell' schedule.pk row.employee.pk cell.date|date:'Y-m-d' %}">{% endif %}
+          {% if is_draft %}<a class="cell-link" href="{% url 'scheduling:schedule_cell' schedule.pk row.employee.pk cell.date|isodate %}">{% endif %}
           {% if cell.assignment %}<span class="shift{% if cell.assignment.shift_type.is_night %} night{% endif %}{% if cell.assignment.is_manual %} manual{% endif %}" title="{{ cell.assignment.shift_type }}">{{ cell.assignment.shift_type.name }}</span>{% else %}&nbsp;{% endif %}
           {% if is_draft %}</a>{% endif %}
         </td>

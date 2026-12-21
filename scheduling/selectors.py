@@ -3,6 +3,8 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from core import calendars
+from core.dates import is_jalali
 from .models import Holiday, LeaveRequest, Schedule, ShiftAssignment
 from .solver import is_holiday, week_start
 
@@ -132,22 +134,23 @@ def week_calendar(profile, anchor, today, with_coworkers=True):
 
 
 def month_calendar(profile, anchor, today):
-    """The (Gregorian) month of `anchor`, as whole Saturday-based weeks."""
-    first = anchor.replace(day=1)
-    next_first = (first + timedelta(days=32)).replace(day=1)
-    last = next_first - timedelta(days=1)
+    """The month of `anchor` as whole Saturday-based weeks.
+
+    The month is Jalali when Persian is active and Gregorian otherwise.
+    """
+    first, last, previous_start, next_start = calendars.month_span(anchor, is_jalali())
     grid_start = week_start(first)
     grid_end = week_start(last) + timedelta(days=6)
     days = build_days(profile, grid_start, grid_end, today)
     for day in days:
-        day["in_month"] = (day["date"].year, day["date"].month) == (first.year, first.month)
+        day["in_month"] = first <= day["date"] <= last
     weeks = [days[i : i + 7] for i in range(0, len(days), 7)]
     return {
         "first": first,
         "weeks": weeks,
         "hours": total_hours([d for d in days if d["in_month"]]),
-        "previous_date": (first - timedelta(days=1)).replace(day=1),
-        "next_date": next_first,
+        "previous_date": previous_start,
+        "next_date": next_start,
     }
 
 

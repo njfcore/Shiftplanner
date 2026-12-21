@@ -2,6 +2,9 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
+from django.utils.translation import gettext as _
+
+from core.dates import format_date
 from .engine import week_start
 
 SEVERITY_ERROR = "error"  # a hard rule is broken
@@ -25,25 +28,28 @@ def check_assignments(problem, assignments):
     shifts on one day, weekly hour limit, minimum rest.
     Warnings: too few or too many people on a shift, missing skill, a shift
     that is not needed on that day.
+
+    Messages are translated at call time, in the active language.
     """
     shifts = {s.id: s for s in problem.shifts}
     employees = {e.id: e for e in problem.employees}
     violations = []
 
     def who(employee_id):
-        return employees[employee_id].name or f"employee #{employee_id}"
+        return employees[employee_id].name or _("employee #%(id)s") % {"id": employee_id}
 
     valid = []
     for a in assignments:
         if a.shift_id not in shifts:
             violations.append(
-                Violation("unknown_shift", SEVERITY_ERROR, f"Unknown shift #{a.shift_id}.",
+                Violation("unknown_shift", SEVERITY_ERROR,
+                          _("Unknown shift #%(id)s.") % {"id": a.shift_id},
                           a.day, a.shift_id, a.employee_id)
             )
         elif a.employee_id not in employees:
             violations.append(
                 Violation("unknown_employee", SEVERITY_ERROR,
-                          "The assigned employee is inactive or unknown.",
+                          _("The assigned employee is inactive or unknown."),
                           a.day, a.shift_id, a.employee_id)
             )
         else:
@@ -53,8 +59,8 @@ def check_assignments(problem, assignments):
         if (a.employee_id, a.day, a.shift_id) in problem.unavailable:
             violations.append(
                 Violation("unavailable", SEVERITY_ERROR,
-                          f"{who(a.employee_id)} cannot work {shifts[a.shift_id].name} "
-                          "on this day (leave or unavailable).",
+                          _("%(who)s cannot work %(shift)s on this day (leave or unavailable).")
+                          % {"who": who(a.employee_id), "shift": shifts[a.shift_id].name},
                           a.day, a.shift_id, a.employee_id)
             )
 
@@ -66,7 +72,8 @@ def check_assignments(problem, assignments):
             names = ", ".join(sorted(shifts[i.shift_id].name for i in items))
             violations.append(
                 Violation("double_booking", SEVERITY_ERROR,
-                          f"{who(employee_id)} has more than one shift on the same day ({names}).",
+                          _("%(who)s has more than one shift on the same day (%(shifts)s).")
+                          % {"who": who(employee_id), "shifts": names},
                           day, None, employee_id)
             )
 
@@ -78,8 +85,10 @@ def check_assignments(problem, assignments):
         if minutes > limit:
             violations.append(
                 Violation("weekly_limit", SEVERITY_ERROR,
-                          f"{who(employee_id)} works {minutes / 60:g} hours in the week "
-                          f"starting {week}, above the limit of {limit / 60:g}.",
+                          _("%(who)s works %(hours)s hours in the week starting %(week)s, "
+                            "above the limit of %(limit)s.")
+                          % {"who": who(employee_id), "hours": f"{minutes / 60:g}",
+                             "week": format_date(week, "Y-m-d"), "limit": f"{limit / 60:g}"},
                           week, None, employee_id)
             )
 
@@ -105,8 +114,9 @@ def check_assignments(problem, assignments):
                     continue  # reported as a double booking
                 violations.append(
                     Violation("rest", SEVERITY_ERROR,
-                              f"{who(employee_id)} has less than {problem.min_rest_minutes / 60:g} "
-                              "hours of rest before this shift.",
+                              _("%(who)s has less than %(hours)s hours of rest before this shift.")
+                              % {"who": who(employee_id),
+                                 "hours": f"{problem.min_rest_minutes / 60:g}"},
                               second.day, second.shift_id, employee_id)
                 )
 
@@ -123,13 +133,17 @@ def check_assignments(problem, assignments):
         if len(assigned) < req.required_count:
             violations.append(
                 Violation("understaffed", SEVERITY_WARNING,
-                          f"{name}: {len(assigned)} of {req.required_count} staff assigned.",
+                          _("%(shift)s: %(assigned)d of %(required)d staff assigned.")
+                          % {"shift": name, "assigned": len(assigned),
+                             "required": req.required_count},
                           req.day, req.shift_id)
             )
         elif len(assigned) > req.required_count:
             violations.append(
                 Violation("overstaffed", SEVERITY_WARNING,
-                          f"{name}: {len(assigned)} staff assigned, only {req.required_count} needed.",
+                          _("%(shift)s: %(assigned)d staff assigned, only %(required)d needed.")
+                          % {"shift": name, "assigned": len(assigned),
+                             "required": req.required_count},
                           req.day, req.shift_id)
             )
         for skill_id, minimum in req.skill_minimums.items():
@@ -137,7 +151,9 @@ def check_assignments(problem, assignments):
             if have < minimum:
                 violations.append(
                     Violation("missing_skill", SEVERITY_WARNING,
-                              f"{name}: {have} of {minimum} required staff with skill #{skill_id}.",
+                              _("%(shift)s: %(have)d of %(minimum)d required staff with skill #%(skill)s.")
+                              % {"shift": name, "have": have, "minimum": minimum,
+                                 "skill": skill_id},
                               req.day, req.shift_id)
                 )
 
@@ -145,7 +161,8 @@ def check_assignments(problem, assignments):
         if (day, shift_id) not in required_slots:
             violations.append(
                 Violation("unrequired_shift", SEVERITY_WARNING,
-                          f"{shifts[shift_id].name} is not needed on this day.",
+                          _("%(shift)s is not needed on this day.")
+                          % {"shift": shifts[shift_id].name},
                           day, shift_id)
             )
 

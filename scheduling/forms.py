@@ -8,6 +8,7 @@ from django.utils.translation import gettext_lazy as _
 from accounts.models import User
 from accounts.phone import normalize_phone, validate_phone
 from organizations.forms import TenantModelForm
+from core.forms import JalaliDateField
 
 from .models import (
     Availability,
@@ -243,10 +244,7 @@ class ScheduleForm(TenantModelForm):
     class Meta:
         model = Schedule
         fields = ["name", "start_date", "end_date"]
-        widgets = {
-            "start_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
-            "end_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
-        }
+        field_classes = {"start_date": JalaliDateField, "end_date": JalaliDateField}
 
     def clean(self):
         cleaned = super().clean()
@@ -296,11 +294,8 @@ class LeaveRequestForm(TenantModelForm):
     class Meta:
         model = LeaveRequest
         fields = ["employee", "start_date", "end_date", "reason"]
-        widgets = {
-            "start_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
-            "end_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
-            "reason": forms.Textarea(attrs={"rows": 3}),
-        }
+        field_classes = {"start_date": JalaliDateField, "end_date": JalaliDateField}
+        widgets = {"reason": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -335,7 +330,7 @@ class HolidayForm(TenantModelForm):
     class Meta:
         model = Holiday
         fields = ["date", "name"]
-        widgets = {"date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}    
+        field_classes = {"date": JalaliDateField}    
 
 
 class MyLeaveForm(TenantModelForm):
@@ -344,11 +339,8 @@ class MyLeaveForm(TenantModelForm):
     class Meta:
         model = LeaveRequest
         fields = ["start_date", "end_date", "reason"]
-        widgets = {
-            "start_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
-            "end_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
-            "reason": forms.Textarea(attrs={"rows": 3}),
-        }
+        field_classes = {"start_date": JalaliDateField, "end_date": JalaliDateField}
+        widgets = {"reason": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, *args, employee, **kwargs):
         super().__init__(*args, **kwargs)

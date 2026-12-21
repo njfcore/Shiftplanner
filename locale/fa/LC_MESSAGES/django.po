@@ -1,0 +1,1230 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: shiftplanner\n"
+"Language: fa\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: templates/scheduling/leave_list.html:11
+msgid "%(counter)s request is waiting for your decision."
+msgid_plural "%(counter)s requests are waiting for your decision."
+msgstr[0] "%(counter)s درخواست منتظر تصمیم شماست."
+msgstr[1] "%(counter)s درخواست منتظر تصمیم شماست."
+
+#: scheduling/views.py:515
+msgid "%(employee)s already has %(count)d assigned shift(s) during this leave. Edit or regenerate the affected schedules."
+msgstr "%(employee)s در بازه این مرخصی %(count)d شیفت تخصیص‌یافته دارد. برنامه‌های مربوط را ویرایش یا دوباره تولید کنید."
+
+#: scheduling/solver/checks.py:163
+msgid "%(shift)s is not needed on this day."
+msgstr "شیفت %(shift)s در این روز لازم نیست."
+
+#: scheduling/solver/checks.py:135
+msgid "%(shift)s: %(assigned)d of %(required)d staff assigned."
+msgstr "%(shift)s: %(assigned)d نفر از %(required)d نفر تخصیص داده شده است."
+
+#: scheduling/solver/checks.py:143
+msgid "%(shift)s: %(assigned)d staff assigned, only %(required)d needed."
+msgstr "%(shift)s: %(assigned)d نفر تخصیص داده شده در حالی که فقط %(required)d نفر لازم است."
+
+#: scheduling/solver/checks.py:153
+msgid "%(shift)s: %(have)d of %(minimum)d required staff with skill #%(skill)s."
+msgstr "%(shift)s: %(have)d نفر از %(minimum)d نفر لازم با مهارت شماره %(skill)s."
+
+#: scheduling/solver/checks.py:61
+msgid "%(who)s cannot work %(shift)s on this day (leave or unavailable)."
+msgstr "%(who)s در این روز نمی‌تواند شیفت %(shift)s را کار کند (مرخصی یا در دسترس نبودن)."
+
+#: scheduling/solver/checks.py:116
+msgid "%(who)s has less than %(hours)s hours of rest before this shift."
+msgstr "%(who)s پیش از این شیفت کمتر از %(hours)s ساعت استراحت دارد."
+
+#: scheduling/solver/checks.py:74
+msgid "%(who)s has more than one shift on the same day (%(shifts)s)."
+msgstr "%(who)s در یک روز بیش از یک شیفت دارد (%(shifts)s)."
+
+#: scheduling/solver/checks.py:87
+msgid "%(who)s works %(hours)s hours in the week starting %(week)s, above the limit of %(limit)s."
+msgstr "%(who)s در هفته‌ای که از %(week)s شروع می‌شود %(hours)s ساعت کار می‌کند که از سقف %(limit)s ساعت بیشتر است."
+
+#: scheduling/forms.py:111
+msgid "A password is required."
+msgstr "گذرواژه الزامی است."
+
+#: scheduling/forms.py:261
+msgid "A schedule can cover at most %(days)d days."
+msgstr "یک برنامه حداکثر می‌تواند %(days)d روز را پوشش دهد."
+
+#: scheduling/forms.py:371
+msgid "A single request can cover at most %(days)d days."
+msgstr "هر درخواست حداکثر می‌تواند %(days)d روز باشد."
+
+#: templates/scheduling/employee_list.html:31
+msgid "Active"
+msgstr "فعال"
+
+#: templates/scheduling/leave_list.html:15
+msgid "All"
+msgstr "همه"
+
+#: templates/scheduling/schedule_detail.html:11
+msgid "All schedules"
+msgstr "همه برنامه‌ها"
+
+#: templates/accounts/signup.html:13
+msgid "Already have an account? Log in"
+msgstr "حساب دارید؟ وارد شوید"
+
+#: accounts/forms.py:37 scheduling/forms.py:103
+msgid "An account with this phone number already exists."
+msgstr "حسابی با این شماره موبایل از قبل وجود دارد."
+
+#: scheduling/services.py:298
+msgid "Another published schedule overlaps this period."
+msgstr "برنامه منتشرشده دیگری با این بازه هم‌پوشانی دارد."
+
+#: templates/scheduling/leave_list.html:50
+msgid "Approve"
+msgstr "تأیید"
+
+#: scheduling/forms.py:290
+msgid "Approve immediately"
+msgstr "تأیید فوری"
+
+#: scheduling/models.py:305
+msgid "Approved"
+msgstr "تأییدشده"
+
+#: templates/crud/confirm_delete.html:7
+msgid "Are you sure you want to delete \"%(object)s\"?"
+msgstr "آیا از حذف «%(object)s» مطمئن هستید؟"
+
+#: templates/scheduling/schedule_list.html:16
+msgid "Assignments"
+msgstr "شیفت‌ها"
+
+#: scheduling/models.py:235
+msgid "Available"
+msgstr "در دسترس"
+
+#: accounts/models.py:36
+msgid "Branch manager"
+msgstr "مدیر شعبه"
+
+#: accounts/forms.py:26
+msgid "Business name"
+msgstr "نام مجموعه"
+
+#: templates/accounts/password_change.html:12 templates/crud/confirm_delete.html:12 templates/crud/form.html:12
+msgid "Cancel"
+msgstr "انصراف"
+
+#: templates/scheduling/leave_list.html:21
+msgid "Cancel this leave request?"
+msgstr "این درخواست مرخصی لغو شود؟"
+
+#: scheduling/models.py:307
+msgid "Cancelled"
+msgstr "لغوشده"
+
+#: scheduling/models.py:227
+msgid "Cannot exceed the total required staff of the shift."
+msgstr "نمی‌تواند از کل نفرات لازم شیفت بیشتر باشد."
+
+#: scheduling/forms.py:210
+msgid "Cannot exceed the total staff."
+msgstr "نمی‌تواند از کل نفرات بیشتر باشد."
+
+#: templates/base.html:24 templates/accounts/password_change.html:3 templates/accounts/password_change.html:6
+msgid "Change password"
+msgstr "تغییر گذرواژه"
+
+#: templates/scheduling/cell_form.html:8
+msgid "Choosing a shift marks it as a manual edit, so regenerating the schedule keeps it. Choose Off to remove the shift."
+msgstr "انتخاب شیفت آن را «ویرایش دستی» علامت می‌زند، پس با تولید دوباره هم می‌ماند. برای برداشتن شیفت «استراحت» را انتخاب کنید."
+
+#: templates/scheduling/schedule_detail.html:49
+msgid "Click a cell to change or remove a shift."
+msgstr "برای تغییر یا برداشتن یک شیفت روی خانه آن کلیک کنید."
+
+#: templates/scheduling/my_calendar.html:26
+msgid "Coworkers"
+msgstr "همکاران هم‌شیفت"
+
+#: templates/scheduling/requirements_overview.html:40
+msgid "Create a shift type first."
+msgstr "ابتدا یک نوع شیفت بسازید."
+
+#: templates/accounts/signup.html:11
+msgid "Create account"
+msgstr "ساخت حساب"
+
+#: templates/base.html:35 templates/accounts/dashboard.html:3
+msgid "Dashboard"
+msgstr "داشبورد"
+
+#: templates/scheduling/_holiday_table.html:5 templates/scheduling/schedule_detail.html:94
+msgid "Date"
+msgstr "تاریخ"
+
+#: templates/scheduling/_holiday_table.html:6 templates/scheduling/my_calendar.html:24 templates/scheduling/requirements_form.html:15
+msgid "Day"
+msgstr "روز"
+
+#: templates/scheduling/leave_list.html:28 templates/scheduling/my_leave_list.html:17
+msgid "Days"
+msgstr "روز"
+
+#: templates/crud/confirm_delete.html:11 templates/scheduling/_holiday_table.html:19 templates/scheduling/my_availability.html:28
+msgid "Delete"
+msgstr "حذف"
+
+#: scheduling/employee_views.py:191
+msgid "Delete availability window"
+msgstr "حذف بازه در دسترس بودن"
+
+#: scheduling/views.py:632
+msgid "Delete holiday"
+msgstr "حذف تعطیلی"
+
+#: scheduling/views.py:386
+msgid "Delete schedule"
+msgstr "حذف برنامه"
+
+#: scheduling/views.py:168
+msgid "Delete shift type"
+msgstr "حذف نوع شیفت"
+
+#: scheduling/views.py:138
+msgid "Delete skill"
+msgstr "حذف مهارت"
+
+#: templates/scheduling/schedule_detail.html:21
+msgid "Discard all manual edits and rebuild from scratch?"
+msgstr "همه ویرایش‌های دستی دور ریخته و برنامه از صفر ساخته شود؟"
+
+#: scheduling/models.py:411
+msgid "Draft"
+msgstr "پیش‌نویس"
+
+#: templates/scheduling/_holiday_table.html:18 templates/scheduling/employee_list.html:35 templates/scheduling/my_availability.html:27
+msgid "Edit"
+msgstr "ویرایش"
+
+#: scheduling/employee_views.py:184
+msgid "Edit availability window"
+msgstr "ویرایش بازه در دسترس بودن"
+
+#: scheduling/views.py:202
+msgid "Edit employee"
+msgstr "ویرایش کارمند"
+
+#: scheduling/views.py:625
+msgid "Edit holiday"
+msgstr "ویرایش تعطیلی"
+
+#: templates/scheduling/cell_form.html:3 templates/scheduling/cell_form.html:6
+msgid "Edit shift"
+msgstr "ویرایش شیفت"
+
+#: scheduling/views.py:161
+msgid "Edit shift type"
+msgstr "ویرایش نوع شیفت"
+
+#: scheduling/views.py:131
+msgid "Edit skill"
+msgstr "ویرایش مهارت"
+
+#: scheduling/solver/engine.py:71
+msgid "Eligible employees are already assigned elsewhere or would exceed their weekly hour or rest limits."
+msgstr "کارمندان واجد شرایط یا در شیفت دیگری مشغول‌اند یا از سقف ساعت هفتگی یا حداقل استراحت فراتر می‌روند."
+
+#: accounts/models.py:38 templates/scheduling/leave_list.html:26 templates/scheduling/schedule_detail.html:54
+msgid "Employee"
+msgstr "کارمند"
+
+#: scheduling/views.py:198
+msgid "Employee created."
+msgstr "کارمند ایجاد شد."
+
+#: scheduling/views.py:203
+msgid "Employee updated."
+msgstr "کارمند به‌روزرسانی شد."
+
+#: templates/base.html:43 templates/scheduling/employee_list.html:3 templates/scheduling/employee_list.html:6
+msgid "Employees"
+msgstr "کارمندان"
+
+#: scheduling/models.py:552
+msgid "Empty means people are missing regardless of skill."
+msgstr "خالی یعنی بدون توجه به مهارت، نفرات کم است."
+
+#: scheduling/forms.py:54 scheduling/forms.py:411
+msgid "End time must differ from the start time."
+msgstr "ساعت پایان باید با ساعت شروع فرق داشته باشد."
+
+#: accounts/phone.py:30
+msgid "Enter a valid mobile number, e.g. 09123456789."
+msgstr "یک شماره موبایل معتبر وارد کنید، مثلاً 09123456789."
+
+#: accounts/forms.py:27 scheduling/forms.py:61
+msgid "First name"
+msgstr "نام"
+
+#: scheduling/models.py:89
+msgid "Friday"
+msgstr "جمعه"
+
+#: templates/scheduling/holiday_list.html:9
+msgid "Fridays are always holidays. Add the other official holidays here. Shifts on holidays are shared fairly between employees."
+msgstr "جمعه‌ها همیشه تعطیل‌اند. تعطیلات رسمی دیگر را اینجا اضافه کنید. شیفت‌های روزهای تعطیل بین کارکنان عادلانه تقسیم می‌شود."
+
+#: templates/scheduling/schedule_detail.html:90
+msgid "From the last generation."
+msgstr "نتیجه آخرین تولید."
+
+#: templates/scheduling/schedule_detail.html:19
+msgid "Generate (keep manual edits)"
+msgstr "تولید (حفظ ویرایش‌های دستی)"
+
+#: templates/scheduling/schedule_detail.html:24
+msgid "Generate from scratch"
+msgstr "تولید از صفر"
+
+#: templates/accounts/dashboard.html:30 templates/scheduling/my_calendar.html:34
+msgid "Holiday"
+msgstr "تعطیل"
+
+#: scheduling/views.py:634
+msgid "Holiday deleted."
+msgstr "تعطیلی حذف شد."
+
+#: scheduling/views.py:619
+msgid "Holiday saved."
+msgstr "تعطیلی ذخیره شد."
+
+#: scheduling/views.py:627
+msgid "Holiday updated."
+msgstr "تعطیلی به‌روزرسانی شد."
+
+#: templates/base.html:48 templates/scheduling/holiday_list.html:3 templates/scheduling/holiday_list.html:6
+msgid "Holidays"
+msgstr "تعطیلات"
+
+#: templates/scheduling/schedule_detail.html:58 templates/scheduling/shifttype_list.html:15
+msgid "Hours"
+msgstr "ساعت"
+
+#: templates/scheduling/my_calendar.html:79
+msgid "Hours this month"
+msgstr "ساعت این ماه"
+
+#: templates/accounts/dashboard.html:43 templates/scheduling/my_calendar.html:51
+msgid "Hours this week"
+msgstr "ساعت این هفته"
+
+#: templates/scheduling/requirements_overview.html:9
+msgid "How many people each shift needs on each weekday. Use Edit to change a shift."
+msgstr "هر شیفت در هر روز هفته به چند نفر نیاز دارد. برای تغییر یک شیفت از «ویرایش» استفاده کنید."
+
+#: templates/accounts/dashboard.html:18
+msgid "In progress"
+msgstr "در حال انجام"
+
+#: templates/scheduling/employee_list.html:32 templates/scheduling/schedule_detail.html:66
+msgid "Inactive"
+msgstr "غیرفعال"
+
+#: accounts/forms.py:28 scheduling/forms.py:62
+msgid "Last name"
+msgstr "نام خانوادگی"
+
+#: templates/scheduling/my_calendar.html:70
+msgid "Leave"
+msgstr "مرخصی"
+
+#: scheduling/forms.py:367
+msgid "Leave cannot start in the past."
+msgstr "مرخصی نمی‌تواند از گذشته شروع شود."
+
+#: scheduling/views.py:566
+msgid "Leave recorded and approved."
+msgstr "مرخصی ثبت و تأیید شد."
+
+#: scheduling/views.py:585
+msgid "Leave request approved."
+msgstr "درخواست مرخصی تأیید شد."
+
+#: scheduling/views.py:592
+msgid "Leave request cancelled."
+msgstr "درخواست مرخصی لغو شد."
+
+#: scheduling/views.py:569
+msgid "Leave request recorded as pending."
+msgstr "درخواست مرخصی در وضعیت «در انتظار» ثبت شد."
+
+#: scheduling/views.py:589
+msgid "Leave request rejected."
+msgstr "درخواست مرخصی رد شد."
+
+#: scheduling/employee_views.py:135
+msgid "Leave request sent. Your manager will review it."
+msgstr "درخواست مرخصی ارسال شد. مدیر شما آن را بررسی می‌کند."
+
+#: scheduling/employee_views.py:148
+msgid "Leave request withdrawn."
+msgstr "درخواست مرخصی پس گرفته شد."
+
+#: templates/base.html:44 templates/scheduling/leave_list.html:3 templates/scheduling/leave_list.html:6
+msgid "Leave requests"
+msgstr "درخواست‌های مرخصی"
+
+#: templates/scheduling/requirements_form.html:8
+msgid "Leave the staff count empty (or 0) on days the shift is not needed. A skill column is the minimum number of people with that skill."
+msgstr "در روزهایی که شیفت لازم نیست، تعداد نفرات را خالی (یا 0) بگذارید. ستون هر مهارت، حداقل تعداد افراد دارای آن مهارت است."
+
+#: templates/accounts/login.html:3 templates/accounts/login.html:7 templates/accounts/login.html:11
+msgid "Log in"
+msgstr "ورود"
+
+#: templates/base.html:27
+msgid "Log out"
+msgstr "خروج"
+
+#: templates/base.html:17
+msgid "Menu"
+msgstr "منو"
+
+#: templates/scheduling/schedule_detail.html:96
+msgid "Missing skill"
+msgstr "مهارت کم‌شده"
+
+#: templates/scheduling/schedule_detail.html:97
+msgid "Missing staff"
+msgstr "نفرات کم‌شده"
+
+#: scheduling/models.py:85
+msgid "Monday"
+msgstr "دوشنبه"
+
+#: templates/scheduling/my_calendar.html:9
+msgid "Month"
+msgstr "ماه"
+
+#: templates/base.html:39 templates/scheduling/my_availability.html:3 templates/scheduling/my_availability.html:6
+msgid "My availability"
+msgstr "ساعت‌های در دسترس من"
+
+#: templates/base.html:38 templates/scheduling/my_leave_list.html:3 templates/scheduling/my_leave_list.html:6
+msgid "My leave"
+msgstr "مرخصی‌های من"
+
+#: templates/base.html:37 templates/scheduling/my_calendar.html:3 templates/scheduling/my_calendar.html:6
+msgid "My schedule"
+msgstr "برنامه من"
+
+#: templates/scheduling/_holiday_table.html:7 templates/scheduling/employee_list.html:13 templates/scheduling/schedule_list.html:13
+msgid "Name"
+msgstr "نام"
+
+#: scheduling/employee_views.py:176
+msgid "New availability window"
+msgstr "بازه در دسترس بودن جدید"
+
+#: scheduling/views.py:197 templates/scheduling/employee_list.html:7
+msgid "New employee"
+msgstr "کارمند جدید"
+
+#: scheduling/views.py:617 templates/scheduling/holiday_list.html:7
+msgid "New holiday"
+msgstr "تعطیلی جدید"
+
+#: scheduling/views.py:559 templates/scheduling/leave_list.html:7
+msgid "New leave"
+msgstr "مرخصی جدید"
+
+#: scheduling/forms.py:94
+msgid "New password (leave blank to keep the current one)"
+msgstr "گذرواژه جدید (برای حفظ گذرواژه فعلی خالی بگذارید)"
+
+#: scheduling/views.py:281 templates/scheduling/schedule_list.html:7
+msgid "New schedule"
+msgstr "برنامه جدید"
+
+#: scheduling/views.py:153 templates/scheduling/shifttype_list.html:7
+msgid "New shift type"
+msgstr "نوع شیفت جدید"
+
+#: scheduling/views.py:123 templates/scheduling/skill_list.html:7
+msgid "New skill"
+msgstr "مهارت جدید"
+
+#: templates/scheduling/my_availability.html:7
+msgid "New window"
+msgstr "بازه جدید"
+
+#: templates/scheduling/my_calendar.html:16
+msgid "Next"
+msgstr "بعدی"
+
+#: templates/accounts/dashboard.html:11
+msgid "Next shift"
+msgstr "شیفت بعدی"
+
+#: templates/scheduling/shifttype_list.html:16
+msgid "Night shift"
+msgstr "شیفت شب"
+
+#: scheduling/models.py:42
+msgid "Night shifts are distributed fairly between employees."
+msgstr "شیفت‌های شب بین کارکنان به‌طور عادلانه تقسیم می‌شوند."
+
+#: templates/scheduling/shifttype_list.html:26
+msgid "No"
+msgstr "خیر"
+
+#: templates/scheduling/schedule_detail.html:82
+msgid "No assignments yet. Press Generate to build the schedule."
+msgstr "هنوز شیفتی ثبت نشده است. برای ساخت برنامه «تولید» را بزنید."
+
+#: scheduling/solver/engine.py:62
+msgid "No available employee has this skill."
+msgstr "هیچ‌یک از کارمندان در دسترس این مهارت را ندارند."
+
+#: scheduling/solver/engine.py:61
+msgid "No employee is available."
+msgstr "هیچ کارمندی در دسترس نیست."
+
+#: templates/scheduling/employee_list.html:42 templates/scheduling/schedule_detail.html:85
+msgid "No employees yet."
+msgstr "هنوز کارمندی ثبت نشده است."
+
+#: templates/scheduling/leave_list.html:69
+msgid "No leave requests."
+msgstr "درخواست مرخصی‌ای وجود ندارد."
+
+#: templates/scheduling/holiday_list.html:22
+msgid "No past holidays."
+msgstr "تعطیلی گذشته‌ای نیست."
+
+#: templates/scheduling/schedule_detail.html:125
+msgid "No rule violations."
+msgstr "قانونی نقض نشده است."
+
+#: templates/scheduling/schedule_list.html:43
+msgid "No schedules yet."
+msgstr "هنوز برنامه‌ای ساخته نشده است."
+
+#: templates/scheduling/shifttype_list.html:36
+msgid "No shift types yet."
+msgstr "هنوز نوع شیفتی ثبت نشده است."
+
+#: templates/scheduling/skill_list.html:27
+msgid "No skills yet."
+msgstr "هنوز مهارتی ثبت نشده است."
+
+#: templates/scheduling/holiday_list.html:15
+msgid "No upcoming holidays."
+msgstr "تعطیلی پیش‌رویی نیست."
+
+#: templates/accounts/dashboard.html:22
+msgid "No upcoming shifts in published schedules."
+msgstr "شیفت آینده‌ای در برنامه‌های منتشرشده نیست."
+
+#: templates/scheduling/my_availability.html:35
+msgid "No windows: you are open all day."
+msgstr "بازه‌ای ثبت نشده: تمام روز در دسترس هستید."
+
+#: templates/scheduling/schedule_detail.html:114
+msgid "Nothing missing."
+msgstr "کمبودی نیست."
+
+#: scheduling/views.py:470
+msgid "Nothing to change."
+msgstr "تغییری لازم نیست."
+
+#: templates/accounts/dashboard.html:37 templates/scheduling/my_calendar.html:42
+msgid "Off"
+msgstr "استراحت"
+
+#: scheduling/forms.py:276
+msgid "Off (no shift)"
+msgstr "استراحت (بدون شیفت)"
+
+#: templates/accounts/dashboard.html:36 templates/scheduling/my_calendar.html:41
+msgid "On leave"
+msgstr "در مرخصی"
+
+#: scheduling/solver/engine.py:65
+msgid "Only %(count)d available employee(s) could work this shift."
+msgstr "فقط %(count)d کارمند در دسترس می‌تواند در این شیفت کار کند."
+
+#: scheduling/solver/engine.py:68
+msgid "Only %(count)d available employee(s) with this skill could work this shift."
+msgstr "فقط %(count)d کارمند در دسترس با این مهارت می‌تواند در این شیفت کار کند."
+
+#: scheduling/services.py:254
+msgid "Only draft schedules can be generated."
+msgstr "فقط برنامه‌های پیش‌نویس قابل تولیدند."
+
+#: scheduling/services.py:285
+msgid "Only draft schedules can be published."
+msgstr "فقط برنامه‌های پیش‌نویس قابل انتشارند."
+
+#: scheduling/models.py:380
+msgid "Only pending or approved requests can be cancelled."
+msgstr "فقط درخواست‌های در انتظار یا تأییدشده قابل لغو هستند."
+
+#: scheduling/models.py:363
+msgid "Only pending requests can be reviewed."
+msgstr "فقط درخواست‌های در انتظار قابل بررسی‌اند."
+
+#: scheduling/models.py:391
+msgid "Only pending requests can be withdrawn."
+msgstr "فقط درخواست‌های در انتظار قابل پس‌گرفتن هستند."
+
+#: scheduling/services.py:314
+msgid "Only published schedules can be reverted to a draft."
+msgstr "فقط برنامه‌های منتشرشده را می‌توان به پیش‌نویس برگرداند."
+
+#: templates/scheduling/schedule_list.html:33
+msgid "Open"
+msgstr "باز کردن"
+
+#: templates/accounts/dashboard.html:44
+msgid "Open my schedule"
+msgstr "باز کردن برنامه من"
+
+#: accounts/models.py:35
+msgid "Owner"
+msgstr "مدیر مجموعه"
+
+#: accounts/models.py:39
+msgid "Part-time employee"
+msgstr "کارمند پاره‌وقت"
+
+#: accounts/forms.py:30 scheduling/forms.py:66
+msgid "Password"
+msgstr "گذرواژه"
+
+#: accounts/forms.py:31 scheduling/forms.py:69
+msgid "Password confirmation"
+msgstr "تکرار گذرواژه"
+
+#: templates/scheduling/holiday_list.html:18
+msgid "Past"
+msgstr "گذشته"
+
+#: scheduling/models.py:304
+msgid "Pending"
+msgstr "در انتظار"
+
+#: templates/scheduling/leave_list.html:27 templates/scheduling/my_leave_list.html:16 templates/scheduling/schedule_list.html:14
+msgid "Period"
+msgstr "بازه"
+
+#: accounts/forms.py:19 accounts/forms.py:29 scheduling/forms.py:63
+msgid "Phone number"
+msgstr "شماره موبایل"
+
+#: templates/scheduling/my_calendar.html:14
+msgid "Previous"
+msgstr "قبلی"
+
+#: templates/scheduling/schedule_detail.html:28
+msgid "Publish"
+msgstr "انتشار"
+
+#: templates/scheduling/schedule_detail.html:35
+msgid "Publish anyway"
+msgstr "انتشار با وجود خطا"
+
+#: scheduling/models.py:412
+msgid "Published"
+msgstr "منتشرشده"
+
+#: scheduling/views.py:441
+msgid "Published schedules cannot be edited. Revert it to a draft first."
+msgstr "برنامه منتشرشده قابل ویرایش نیست. ابتدا آن را به پیش‌نویس برگردانید."
+
+#: templates/scheduling/leave_list.html:29 templates/scheduling/my_leave_list.html:18 templates/scheduling/schedule_detail.html:98
+msgid "Reason"
+msgstr "دلیل"
+
+#: templates/accounts/login.html:13 templates/accounts/signup.html:3 templates/accounts/signup.html:7
+msgid "Register your business"
+msgstr "ثبت‌نام مجموعه"
+
+#: templates/scheduling/leave_list.html:54
+msgid "Reject"
+msgstr "رد"
+
+#: scheduling/models.py:306
+msgid "Rejected"
+msgstr "ردشده"
+
+#: scheduling/employee_views.py:133 templates/scheduling/my_leave_list.html:7
+msgid "Request leave"
+msgstr "درخواست مرخصی"
+
+#: templates/scheduling/schedule_detail.html:40
+msgid "Revert this schedule to a draft?"
+msgstr "این برنامه به پیش‌نویس برگردد؟"
+
+#: templates/scheduling/schedule_detail.html:43
+msgid "Revert to draft"
+msgstr "بازگشت به پیش‌نویس"
+
+#: templates/scheduling/leave_list.html:31 templates/scheduling/my_leave_list.html:20
+msgid "Reviewed by"
+msgstr "بررسی‌کننده"
+
+#: scheduling/forms.py:64 templates/scheduling/employee_list.html:15
+msgid "Role"
+msgstr "نقش"
+
+#: templates/scheduling/schedule_detail.html:117
+msgid "Rule checks"
+msgstr "بررسی قوانین"
+
+#: scheduling/models.py:83
+msgid "Saturday"
+msgstr "شنبه"
+
+#: templates/accounts/password_change.html:11 templates/crud/form.html:11 templates/scheduling/cell_form.html:13
+msgid "Save"
+msgstr "ذخیره"
+
+#: templates/scheduling/schedule_detail.html:3 templates/scheduling/schedule_detail.html:7
+msgid "Schedule"
+msgstr "برنامه"
+
+#: scheduling/views.py:283
+msgid "Schedule created. Use Generate to build it."
+msgstr "برنامه ایجاد شد. برای ساخت آن از «تولید» استفاده کنید."
+
+#: scheduling/views.py:388
+msgid "Schedule deleted."
+msgstr "برنامه حذف شد."
+
+#: scheduling/views.py:378
+msgid "Schedule generated: %(count)d assignments, %(missing)d positions could not be filled."
+msgstr "برنامه تولید شد: %(count)d شیفت؛ %(missing)d جای خالی پر نشد."
+
+#: scheduling/views.py:373
+msgid "Schedule generated: %(count)d assignments."
+msgstr "برنامه تولید شد: %(count)d شیفت."
+
+#: scheduling/views.py:498
+msgid "Schedule published."
+msgstr "برنامه منتشر شد."
+
+#: scheduling/views.py:501
+msgid "Schedule reverted to a draft."
+msgstr "برنامه به پیش‌نویس برگشت."
+
+#: templates/base.html:42 templates/scheduling/schedule_list.html:3 templates/scheduling/schedule_list.html:6
+msgid "Schedules"
+msgstr "برنامه‌ها"
+
+#: scheduling/models.py:489
+msgid "Set when a manager added or changed this assignment by hand."
+msgstr "وقتی مدیر این شیفت را دستی افزوده یا تغییر داده، فعال می‌شود."
+
+#: scheduling/forms.py:270 templates/scheduling/my_calendar.html:25
+msgid "Shift"
+msgstr "شیفت"
+
+#: scheduling/views.py:468
+msgid "Shift removed."
+msgstr "شیفت برداشته شد."
+
+#: scheduling/views.py:482
+msgid "Shift saved."
+msgstr "شیفت ذخیره شد."
+
+#: accounts/models.py:37
+msgid "Shift supervisor"
+msgstr "سرپرست شیفت"
+
+#: templates/scheduling/requirements_overview.html:13 templates/scheduling/schedule_detail.html:95
+msgid "Shift type"
+msgstr "نوع شیفت"
+
+#: scheduling/views.py:155
+msgid "Shift type created."
+msgstr "نوع شیفت ایجاد شد."
+
+#: scheduling/views.py:170
+msgid "Shift type deleted."
+msgstr "نوع شیفت حذف شد."
+
+#: scheduling/views.py:163
+msgid "Shift type updated."
+msgstr "نوع شیفت به‌روزرسانی شد."
+
+#: templates/base.html:45 templates/scheduling/shifttype_list.html:3 templates/scheduling/shifttype_list.html:6
+msgid "Shift types"
+msgstr "انواع شیفت"
+
+#: scheduling/views.py:125
+msgid "Skill created."
+msgstr "مهارت ایجاد شد."
+
+#: scheduling/views.py:140
+msgid "Skill deleted."
+msgstr "مهارت حذف شد."
+
+#: scheduling/views.py:133
+msgid "Skill updated."
+msgstr "مهارت به‌روزرسانی شد."
+
+#: templates/base.html:47 templates/scheduling/employee_list.html:16 templates/scheduling/skill_list.html:3
+msgid "Skills"
+msgstr "مهارت‌ها"
+
+#: templates/scheduling/requirements_form.html:16
+msgid "Staff"
+msgstr "نفرات"
+
+#: templates/base.html:46 templates/scheduling/requirements_form.html:3 templates/scheduling/requirements_overview.html:3
+msgid "Staffing requirements"
+msgstr "نیاز نفرات"
+
+#: scheduling/views.py:260
+msgid "Staffing requirements saved."
+msgstr "نیاز نفرات ذخیره شد."
+
+#: templates/scheduling/employee_list.html:18 templates/scheduling/leave_list.html:30 templates/scheduling/my_leave_list.html:19
+msgid "Status"
+msgstr "وضعیت"
+
+#: scheduling/models.py:84
+msgid "Sunday"
+msgstr "یکشنبه"
+
+#: templates/scheduling/my_availability.html:9
+msgid "Tell the scheduler when you cannot work. An Unavailable window keeps you off shifts that overlap it. If you add Available windows for a weekday, you are scheduled only inside them on that day; a weekday with no Available window is open all day. Changes apply to schedules generated from now on."
+msgstr "به برنامه‌ریز بگویید چه زمان‌هایی نمی‌توانید کار کنید. بازه «در دسترس نیست» شما را از شیفت‌های هم‌پوشان با آن دور نگه می‌دارد. اگر برای یک روز هفته بازه «در دسترس» ثبت کنید، در آن روز فقط داخل همین بازه‌ها شیفت می‌گیرید؛ روزی که بازه «در دسترس» ندارد، تمام روز باز است. تغییرها روی برنامه‌هایی که از این پس تولید می‌شوند اثر می‌کنند."
+
+#: scheduling/solver/checks.py:51
+msgid "The assigned employee is inactive or unknown."
+msgstr "کارمند تخصیص‌یافته غیرفعال یا ناشناخته است."
+
+#: scheduling/models.py:524 scheduling/models.py:579
+msgid "The date must fall within the schedule period."
+msgstr "تاریخ باید در بازه برنامه باشد."
+
+#: scheduling/models.py:278 scheduling/models.py:358
+msgid "The employee must belong to the same organization."
+msgstr "کارمند باید عضو همین مجموعه باشد."
+
+#: scheduling/forms.py:365 scheduling/forms.py:257 scheduling/forms.py:318
+msgid "The end date cannot be before the start date."
+msgstr "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد."
+
+#: scheduling/models.py:365 scheduling/models.py:382
+msgid "The reviewer must belong to the same organization."
+msgstr "بررسی‌کننده باید عضو همین مجموعه باشد."
+
+#: scheduling/services.py:303
+msgid "The schedule breaks %(count)d rule(s). Fix them or publish anyway."
+msgstr "برنامه %(count)d قانون را نقض می‌کند. آن‌ها را اصلاح کنید یا با اطمینان منتشر کنید."
+
+#: templates/scheduling/schedule_detail.html:31
+msgid "The schedule breaks hard rules. Publish anyway?"
+msgstr "برنامه قوانین سخت را نقض می‌کند. با این حال منتشر شود؟"
+
+#: scheduling/services.py:287
+msgid "The schedule is empty. Generate it first."
+msgstr "برنامه خالی است. ابتدا آن را تولید کنید."
+
+#: scheduling/models.py:171
+msgid "The shift type must belong to the same organization."
+msgstr "نوع شیفت باید متعلق به همین مجموعه باشد."
+
+#: scheduling/models.py:223
+msgid "The skill must belong to the same organization."
+msgstr "مهارت باید متعلق به همین مجموعه باشد."
+
+#: accounts/forms.py:46 scheduling/forms.py:114
+msgid "The two passwords do not match."
+msgstr "دو گذرواژه یکسان نیستند."
+
+#: scheduling/models.py:129
+msgid "The user must belong to the same organization."
+msgstr "کاربر باید عضو همین مجموعه باشد."
+
+#: scheduling/forms.py:329
+msgid "This employee already has a leave request overlapping these dates."
+msgstr "این کارمند در این تاریخ‌ها از قبل درخواست مرخصی دارد."
+
+#: scheduling/views.py:101
+msgid "This item is used elsewhere and cannot be deleted."
+msgstr "این مورد جای دیگری استفاده شده و قابل حذف نیست."
+
+#: scheduling/models.py:403
+msgid "This object must belong to the same organization."
+msgstr "این مورد باید متعلق به همین مجموعه باشد."
+
+#: scheduling/views.py:171
+msgid "This shift type is used in schedules and cannot be deleted."
+msgstr "این نوع شیفت در برنامه‌ها استفاده شده و قابل حذف نیست."
+
+#: templates/accounts/dashboard.html:25
+msgid "This week"
+msgstr "این هفته"
+
+#: scheduling/models.py:88
+msgid "Thursday"
+msgstr "پنجشنبه"
+
+#: templates/scheduling/shifttype_list.html:14
+msgid "Time"
+msgstr "ساعت"
+
+#: templates/scheduling/my_calendar.html:15
+msgid "Today"
+msgstr "امروز"
+
+#: scheduling/models.py:86
+msgid "Tuesday"
+msgstr "سه‌شنبه"
+
+#: scheduling/models.py:236
+msgid "Unavailable"
+msgstr "در دسترس نیست"
+
+#: scheduling/forms.py:400
+msgid "Unavailable: you are never scheduled in this window. Available: if you add available windows for a weekday, you are scheduled only inside them on that day."
+msgstr "«در دسترس نیست»: هرگز در این بازه شیفت نمی‌گیرید. «در دسترس»: اگر برای یک روز هفته بازه «در دسترس» ثبت کنید، در آن روز فقط داخل همین بازه‌ها شیفت می‌گیرید."
+
+#: templates/scheduling/schedule_list.html:17
+msgid "Unfilled"
+msgstr "جای خالی"
+
+#: templates/scheduling/schedule_detail.html:88
+msgid "Unfilled positions"
+msgstr "جاهای خالی"
+
+#: scheduling/solver/checks.py:45
+msgid "Unknown shift #%(id)s."
+msgstr "شیفت ناشناخته شماره %(id)s."
+
+#: scheduling/forms.py:293
+msgid "Untick to keep the request pending for a later decision."
+msgstr "برای اینکه درخواست برای تصمیم بعدی در انتظار بماند، تیک را بردارید."
+
+#: templates/scheduling/holiday_list.html:11
+msgid "Upcoming"
+msgstr "پیش‌رو"
+
+#: scheduling/models.py:87
+msgid "Wednesday"
+msgstr "چهارشنبه"
+
+#: templates/scheduling/my_calendar.html:8
+msgid "Week"
+msgstr "هفته"
+
+#: templates/scheduling/employee_list.html:17
+msgid "Weekly hours"
+msgstr "ساعت هفتگی"
+
+#: scheduling/employee_views.py:193
+msgid "Window deleted."
+msgstr "بازه حذف شد."
+
+#: scheduling/employee_views.py:178
+msgid "Window saved."
+msgstr "بازه ذخیره شد."
+
+#: scheduling/employee_views.py:186
+msgid "Window updated."
+msgstr "بازه به‌روزرسانی شد."
+
+#: templates/scheduling/my_leave_list.html:38
+msgid "Withdraw"
+msgstr "پس گرفتن"
+
+#: templates/scheduling/my_leave_list.html:11
+msgid "Withdraw this request?"
+msgstr "این درخواست پس گرفته شود؟"
+
+#: templates/scheduling/shifttype_list.html:26
+msgid "Yes"
+msgstr "بله"
+
+#: scheduling/forms.py:380
+msgid "You already have a leave request overlapping these dates."
+msgstr "شما در این تاریخ‌ها از قبل درخواست مرخصی دارید."
+
+#: scheduling/forms.py:126
+msgid "You cannot deactivate your own account."
+msgstr "نمی‌توانید حساب خودتان را غیرفعال کنید."
+
+#: templates/scheduling/my_leave_list.html:47
+msgid "You have not requested any leave yet."
+msgstr "هنوز درخواست مرخصی نداده‌اید."
+
+#: templates/scheduling/my_leave_list.html:9
+msgid "Your manager reviews each request. Only approved leave keeps you off the schedule. You can withdraw a request while it is pending."
+msgstr "مدیر شما هر درخواست را بررسی می‌کند. فقط مرخصی تأییدشده شما را از برنامه کنار می‌گذارد. تا وقتی درخواست در انتظار است می‌توانید آن را پس بگیرید."
+
+#: accounts/views.py:57
+msgid "Your password was changed."
+msgstr "گذرواژه شما تغییر کرد."
+
+#: accounts/models.py:61 organizations/models.py:12 scheduling/models.py:113
+msgid "active"
+msgstr "فعال"
+
+#: scheduling/models.py:253
+msgid "availabilities"
+msgstr "ساعت‌های در دسترس بودن"
+
+#: scheduling/models.py:252
+msgid "availability"
+msgstr "ساعت در دسترس بودن"
+
+#: organizations/models.py:13 scheduling/models.py:330 scheduling/models.py:428
+msgid "created at"
+msgstr "زمان ایجاد"
+
+#: scheduling/models.py:426
+msgid "created by"
+msgstr "ایجادکننده"
+
+#: scheduling/models.py:485 scheduling/models.py:538 scheduling/models.py:587
+msgid "date"
+msgstr "تاریخ"
+
+#: accounts/models.py:63
+msgid "date joined"
+msgstr "تاریخ عضویت"
+
+#: templates/scheduling/schedule_detail.html:13
+msgid "days"
+msgstr "روز"
+
+#: accounts/models.py:48
+msgid "email address"
+msgstr "ایمیل"
+
+#: scheduling/models.py:242 scheduling/models.py:313 scheduling/models.py:477
+msgid "employee"
+msgstr "کارمند"
+
+#: scheduling/solver/checks.py:38
+msgid "employee #%(id)s"
+msgstr "کارمند شماره %(id)s"
+
+#: scheduling/models.py:116
+msgid "employee profile"
+msgstr "پروفایل کارمند"
+
+#: scheduling/models.py:117
+msgid "employee profiles"
+msgstr "پروفایل کارمندان"
+
+#: scheduling/models.py:316 scheduling/models.py:416
+msgid "end date"
+msgstr "تاریخ پایان"
+
+#: scheduling/models.py:38 scheduling/models.py:246
+msgid "end time"
+msgstr "ساعت پایان"
+
+#: templates/scheduling/my_availability.html:20
+msgid "ends next day"
+msgstr "تا روز بعد"
+
+#: accounts/models.py:46
+msgid "first name"
+msgstr "نام"
+
+#: scheduling/models.py:591
+msgid "holiday"
+msgstr "تعطیلی"
+
+#: scheduling/models.py:592
+msgid "holidays"
+msgstr "تعطیلات"
+
+#: scheduling/models.py:248
+msgid "kind"
+msgstr "نوع"
+
+#: accounts/models.py:47
+msgid "last name"
+msgstr "نام خانوادگی"
+
+#: scheduling/models.py:335
+msgid "leave request"
+msgstr "درخواست مرخصی"
+
+#: scheduling/models.py:336
+msgid "leave requests"
+msgstr "درخواست‌های مرخصی"
+
+#: scheduling/models.py:487
+msgid "manually edited"
+msgstr "ویرایش دستی"
+
+#: scheduling/models.py:111
+msgid "max monthly hours"
+msgstr "سقف ساعت ماهانه"
+
+#: scheduling/models.py:108
+msgid "max weekly hours"
+msgstr "سقف ساعت هفتگی"
+
+#: scheduling/models.py:195
+msgid "minimum staff with this skill"
+msgstr "حداقل نفرات با این مهارت"
+
+#: scheduling/models.py:551
+msgid "missing skill"
+msgstr "مهارت کم‌شده"
+
+#: scheduling/models.py:555
+msgid "missing staff"
+msgstr "نفرات کم‌شده"
+
+#: organizations/models.py:10 scheduling/models.py:16 scheduling/models.py:36
+msgid "name"
+msgstr "نام"
+
+#: scheduling/models.py:40
+msgid "night shift"
+msgstr "شیفت شب"
+
+#: accounts/models.py:57 organizations/models.py:16 organizations/models.py:48
+msgid "organization"
+msgstr "مجموعه"
+
+#: organizations/models.py:17
+msgid "organizations"
+msgstr "مجموعه‌ها"
+
+#: accounts/models.py:44
+msgid "phone number"
+msgstr "شماره موبایل"
+
+#: scheduling/models.py:429
+msgid "published at"
+msgstr "زمان انتشار"
+
+#: scheduling/models.py:317 scheduling/models.py:557
+msgid "reason"
+msgstr "دلیل"
+
+#: scheduling/models.py:144
+msgid "required staff"
+msgstr "نفرات لازم"
+
+#: scheduling/models.py:186
+msgid "requirement"
+msgstr "نیاز"
+
+#: scheduling/models.py:329
+msgid "reviewed at"
+msgstr "زمان بررسی"
+
+#: scheduling/models.py:327
+msgid "reviewed by"
+msgstr "بررسی‌کننده"
+
+#: accounts/models.py:59
+msgid "role"
+msgstr "نقش"
+
+#: scheduling/models.py:432 scheduling/models.py:471 scheduling/models.py:536
+msgid "schedule"
+msgstr "برنامه"
+
+#: scheduling/models.py:433
+msgid "schedules"
+msgstr "برنامه‌ها"
+
+#: scheduling/models.py:493
+msgid "shift assignment"
+msgstr "شیفت تخصیص‌یافته"
+
+#: scheduling/models.py:494
+msgid "shift assignments"
+msgstr "شیفت‌های تخصیص‌یافته"
+
+#: scheduling/models.py:148
+msgid "shift requirement"
+msgstr "نیاز شیفت"
+
+#: scheduling/models.py:149
+msgid "shift requirements"
+msgstr "نیازهای شیفت"
+
+#: scheduling/models.py:46 scheduling/models.py:140 scheduling/models.py:483
+msgid "shift type"
+msgstr "نوع شیفت"
+
+#: scheduling/models.py:47
+msgid "shift types"
+msgstr "انواع شیفت"
+
+#: scheduling/models.py:19 scheduling/models.py:192
+msgid "skill"
+msgstr "مهارت"
+
+#: scheduling/models.py:199
+msgid "skill requirement"
+msgstr "مهارت لازم"
+
+#: scheduling/models.py:200
+msgid "skill requirements"
+msgstr "مهارت‌های لازم"
+
+#: scheduling/models.py:20 scheduling/models.py:105
+msgid "skills"
+msgstr "مهارت‌ها"
+
+#: organizations/models.py:11
+msgid "slug"
+msgstr "شناسه"
+
+#: accounts/models.py:62
+msgid "staff status"
+msgstr "دسترسی به پنل مدیریت"
+
+#: scheduling/models.py:315 scheduling/models.py:415
+msgid "start date"
+msgstr "تاریخ شروع"
+
+#: scheduling/models.py:37 scheduling/models.py:245
+msgid "start time"
+msgstr "ساعت شروع"
+
+#: scheduling/models.py:319 scheduling/models.py:418
+msgid "status"
+msgstr "وضعیت"
+
+#: scheduling/models.py:560
+msgid "unfilled slot"
+msgstr "جای خالی"
+
+#: scheduling/models.py:561
+msgid "unfilled slots"
+msgstr "جاهای خالی"
+
+#: accounts/models.py:71 scheduling/models.py:99
+msgid "user"
+msgstr "کاربر"
+
+#: accounts/models.py:72
+msgid "users"
+msgstr "کاربران"
+
+#: scheduling/models.py:142 scheduling/models.py:244
+msgid "weekday"
+msgstr "روز هفته"

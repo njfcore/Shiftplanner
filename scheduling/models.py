@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from organizations.models import TenantModel, TenantQuerySet
+from core.dates import format_date
 
 
 class Skill(TenantModel):
@@ -343,8 +344,11 @@ class LeaveRequest(TenantModel):
         ]
 
     def __str__(self):
-        return f"{self.employee}: {self.start_date} - {self.end_date} ({self.get_status_display()})"
-
+        return (
+            f"{self.employee}: {format_date(self.start_date, 'Y-m-d')} - "
+            f"{format_date(self.end_date, 'Y-m-d')} ({self.get_status_display()})"
+        )
+        
     @property
     def days(self):
         return (self.end_date - self.start_date).days + 1
@@ -440,7 +444,9 @@ class Schedule(TenantModel):
         ]
 
     def __str__(self):
-        label = self.name or f"{self.start_date} - {self.end_date}"
+        label = self.name or (
+            f"{format_date(self.start_date, 'Y-m-d')} - {format_date(self.end_date, 'Y-m-d')}"
+        )
         return f"{label} ({self.get_status_display()})"
 
     @property
@@ -599,4 +605,4 @@ class Holiday(TenantModel):
         ]
 
     def __str__(self):
-        return f"{self.date} {self.name}".strip()        
+        return f"{format_date(self.date, 'Y-m-d')} {self.name}".strip()      
