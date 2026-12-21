@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta
 
 from django.utils.translation import gettext as _
 
+from core.dates import format_date
 from .engine import week_start
 
 SEVERITY_ERROR = "error"  # a hard rule is broken
@@ -87,7 +88,7 @@ def check_assignments(problem, assignments):
                           _("%(who)s works %(hours)s hours in the week starting %(week)s, "
                             "above the limit of %(limit)s.")
                           % {"who": who(employee_id), "hours": f"{minutes / 60:g}",
-                             "week": str(week), "limit": f"{limit / 60:g}"},
+                             "week": format_date(week, "Y-m-d"), "limit": f"{limit / 60:g}"},
                           week, None, employee_id)
             )
 
