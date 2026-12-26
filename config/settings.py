@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 import sys
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -21,12 +22,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-pgr6^&2c+0zq(um$p6+uc5wmc8hw0qtrs*z%kli+!m)o756x@2'
+SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-pgr6^&2c+0zq(um$p6+uc5wmc8hw0qtrs*z%kli+!m)o756x@2")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False 
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["shiftplanner.liara.run"]
 
 
 # Application definition
@@ -79,11 +80,19 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.getenv("POSTGRESQL_DB_NAME"),
+        "USER": os.getenv("POSTGRESQL_DB_USER"),
+        "PASSWORD": os.getenv("POSTGRESQL_DB_PASS"),
+        "HOST": os.getenv("POSTGRESQL_DB_HOST"),
+        "PORT": os.getenv("POSTGRESQL_DB_PORT"),
     }
 }
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+CSRF_TRUSTED_ORIGINS = ["https://shiftplanner.liara.run"]
 
 AUTH_USER_MODEL = "accounts.User"
 

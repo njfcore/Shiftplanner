@@ -7,7 +7,7 @@ from .views import PasswordChangeView, SignupView
 app_name = "accounts"
 
 urlpatterns = [
-    path("signup/", SignupView.as_view(), name="signup"),
+    # path("signup/", SignupView.as_view(), name="signup"),
     path(
         "login/",
         auth_views.LoginView.as_view(
