@@ -32,10 +32,13 @@ load_dotenv(BASE_DIR / ".env")
 TESTING = len(sys.argv) > 1 and sys.argv[1] == "test"
 
 # SECURITY WARNING: keep the secret key used in production secret!
+# Liara runs collectstatic at build time, without the runtime env vars.
+COLLECTING_STATIC = len(sys.argv) > 1 and sys.argv[1] == "collectstatic"
+
 SECRET_KEY = os.environ.get("SECRET_KEY")
 if not SECRET_KEY:
-    if TESTING:
-        SECRET_KEY = "test-only-insecure-key-change-me"
+    if TESTING or COLLECTING_STATIC:
+        SECRET_KEY = "build-and-test-only-insecure-key"
     else:
         raise ImproperlyConfigured(
             "SECRET_KEY environment variable must be set in production."
@@ -109,7 +112,7 @@ else:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.getenv("POSTGRESQL_DB_NAME"),
+            "NAME": os.getenv("POSTGRESQL_DB_NAME", "postgres"),
             "USER": os.getenv("POSTGRESQL_DB_USER"),
             "PASSWORD": os.getenv("POSTGRESQL_DB_PASS"),
             "HOST": os.getenv("POSTGRESQL_DB_HOST"),
