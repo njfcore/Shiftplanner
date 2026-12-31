@@ -14,20 +14,39 @@ from pathlib import Path
 import sys
 import os
 
+from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
+
+
+
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+load_dotenv(BASE_DIR / ".env")
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
+# Tests assert English texts, so they run in English; the site is Persian.
+TESTING = len(sys.argv) > 1 and sys.argv[1] == "test"
+
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-pgr6^&2c+0zq(um$p6+uc5wmc8hw0qtrs*z%kli+!m)o756x@2")
+SECRET_KEY = os.environ.get("SECRET_KEY")
+if not SECRET_KEY:
+    if TESTING:
+        SECRET_KEY = "test-only-insecure-key-change-me"
+    else:
+        raise ImproperlyConfigured(
+            "SECRET_KEY environment variable must be set in production."
+        )
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False 
+DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 
 ALLOWED_HOSTS = ["shiftplanner.liara.run"]
+if DEBUG:
+    ALLOWED_HOSTS += ["localhost", "127.0.0.1", "[::1]"]
 
 
 # Application definition
@@ -79,16 +98,24 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.getenv("POSTGRESQL_DB_NAME"),
-        "USER": os.getenv("POSTGRESQL_DB_USER"),
-        "PASSWORD": os.getenv("POSTGRESQL_DB_PASS"),
-        "HOST": os.getenv("POSTGRESQL_DB_HOST"),
-        "PORT": os.getenv("POSTGRESQL_DB_PORT"),
+if TESTING or DEBUG:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / ("test_db.sqlite3" if TESTING else "db.sqlite3"),
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.getenv("POSTGRESQL_DB_NAME"),
+            "USER": os.getenv("POSTGRESQL_DB_USER"),
+            "PASSWORD": os.getenv("POSTGRESQL_DB_PASS"),
+            "HOST": os.getenv("POSTGRESQL_DB_HOST"),
+            "PORT": os.getenv("POSTGRESQL_DB_PORT"),
+        }
+    }          
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
@@ -119,8 +146,6 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-# Tests assert English texts, so they run in English; the site is Persian.
-TESTING = len(sys.argv) > 1 and sys.argv[1] == "test"
 
 LANGUAGE_CODE = "en-us" if TESTING else "fa"
 LOCALE_PATHS = [BASE_DIR / "locale"]
